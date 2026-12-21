@@ -44,7 +44,7 @@ python3 tools/site.py        # assemble the website into dist/site
 - **Puzzles** are generated from a seed and checked by brute force, so each has exactly one answer (or accepts any valid one).
 - **The bot** plays through real colliders and line of sight. If it can't see a thing or reach it, the test fails.
 - **Models** are Python scripts for [Angelo](https://angelo.studio), in [`art/angelo`](art/angelo). Textures are Python too.
-- **Music and sound** are arithmetic: [`audio/`](audio) synthesises twelve tracks and seventy-odd effects with numpy. Every room's music hides the same waltz.
+- **Music and sound** are arithmetic: [`audio/`](audio) synthesises twelve tracks and 57 effects with numpy. Every room's music hides the same waltz.
 - **The cheat sheet** is typeset from the hints and answers the game exports, so it can't disagree with the game.
 
 There's more in [docs/DESIGN.md](docs/DESIGN.md), including the entire plot.

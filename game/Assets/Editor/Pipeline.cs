@@ -182,6 +182,8 @@ namespace Wdi.EditorTools
                 case "Web": o.target = BuildTarget.WebGL; o.targetGroup = BuildTargetGroup.WebGL; break;
             }
             var r = BuildPipeline.BuildPlayer(o);
+            // never leave this machine's key in the project: a fresh clone must build with the debug key
+            PlayerSettings.Android.useCustomKeystore = false; PlayerSettings.Android.keystoreName = PlayerSettings.Android.keyaliasName = ""; AssetDatabase.SaveAssets();
             Debug.Log($"BUILD {to}: {r.summary.result} {r.summary.totalSize / 1048576} MB in {r.summary.totalTime}");
             if (r.summary.result != BuildResult.Succeeded) EditorApplication.Exit(1);
         }
