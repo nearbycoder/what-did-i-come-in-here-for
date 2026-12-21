@@ -13,3 +13,6 @@ game/Assets/*.csproj
 *.blend1
 __pycache__/
 .DS_Store
+/site/img/*.webp
+/site/audio/*.m4a
+game/Data/

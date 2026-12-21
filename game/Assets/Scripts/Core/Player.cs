@@ -40,7 +40,8 @@ namespace Wdi
 
         // ---- cursor
         public bool Locked => UnityEngine.Cursor.lockState == CursorLockMode.Locked;
-        public void Lock() { if (IsTouch || Save.D.dragLook || Bot.Active || Station != null || Frozen || usePad) return; UnityEngine.Cursor.lockState = CursorLockMode.Locked; UnityEngine.Cursor.visible = false; }
+        public void Lock() { if (IsTouch || Save.D.dragLook || Bot.Active || Station != null || Frozen || usePad) return; UnityEngine.Cursor.lockState = CursorLockMode.Locked; UnityEngine.Cursor.visible = false; lockT = 0; }
+        float lockT;
         public void Unlock() { UnityEngine.Cursor.lockState = CursorLockMode.None; UnityEngine.Cursor.visible = !usePad; }
 
         void Update()
@@ -58,7 +59,7 @@ namespace Wdi
                 else if (ms != null && (!IsTouch || ms.delta.ReadValue().sqrMagnitude > 0 || ms.leftButton.wasPressedThisFrame))
                 {
                     var mp = ms.position.ReadValue(); bool ui = Game.I.Hud.Over(mp); if (ms.delta.ReadValue().sqrMagnitude > 0) usePad = false;
-                    if (Locked) { look += ms.delta.ReadValue() * .075f; if (ms.leftButton.wasPressedThisFrame) click = true; }
+                    if (Locked) { lockT += Time.unscaledDeltaTime; if (lockT > .12f) look += Vector2.ClampMagnitude(ms.delta.ReadValue(), 400) * .075f; if (ms.leftButton.wasPressedThisFrame) click = true; }
                     else if (Station != null) { point = mp; hasPoint = !ui; click = ms.leftButton.wasPressedThisFrame && !ui; if (ms.rightButton.wasPressedThisFrame) { Unfocus(); return; } }
                     else
                     {   // unlocked: drag to look, click to use, click on nothing to take the mouse
@@ -91,7 +92,7 @@ namespace Wdi
             {
                 float k = Save.D.sens; yaw += look.x * k; pitch = Mathf.Clamp(pitch - look.y * k * (Save.D.invertY ? -1 : 1), -78, 78);
                 move += Stick; if (move.sqrMagnitude > 1) move.Normalize();
-                bool run = kb != null && kb.leftShiftKey.isPressed; var v = Quaternion.Euler(0, yaw, 0) * new Vector3(move.x, 0, move.y) * (run ? 3.9f : 2.6f);
+                bool run = kb != null && kb.leftShiftKey.isPressed; var v = Quaternion.Euler(0, yaw, 0) * new Vector3(move.x, 0, move.y) * (run ? 3.9f : 2.6f); v += Walk(dt);
                 vy = cc.isGrounded ? -1 : vy - 12 * dt; if (cc.enabled) cc.Move((v + Vector3.up * vy) * dt); if (transform.position.y < -4) Teleport(Game.I.Room.Spawn, Game.I.Room.SpawnYaw);
                 float sp = new Vector2(cc.velocity.x, cc.velocity.z).magnitude; bob += sp * dt * 3.1f; if (sp > .5f && bob - stepAt > Mathf.PI) { stepAt = bob; Audio.Play("step_" + Game.I.Room.StepKind, .35f, UnityEngine.Random.Range(.9f, 1.1f)); }
                 float b = Save.D.reduceMotion ? 0 : Mathf.Sin(bob * 2) * .014f * Mathf.Clamp01(sp);
@@ -106,7 +107,7 @@ namespace Wdi
             if (Frozen || blend < .6f) { SetHover(null); return; }
             Hot h = null; if (hasPoint || click) h = Pick(point, out hoverAt); SetHover(h);
             Game.I.Hud.Pointer(h, point, Locked);
-            if (click) { if (h) { h.Click(hoverAt); if (IsTouch) Game.I.Hud.TapLabel(h); } else if (Station != null && !IsTouch) { } }
+            if (click) { if (h) { h.Click(hoverAt); if (IsTouch) Game.I.Hud.TapLabel(h); } else if (Station == null) Far(point); }
         }
 
         void Place(Vector3 p, Quaternion r, float f, float dt)
@@ -115,13 +116,29 @@ namespace Wdi
             else { Cam.transform.SetPositionAndRotation(p, r); Cam.fieldOfView = f; }
         }
 
+        // tapping something across the room walks over to it; with a mouse you're just told
+        Hot goal; float goalT, stuck; Vector3 goalAt;
+        void Far(Vector2 point)
+        {
+            var h = PickRay(Cam.ScreenPointToRay(point), null, out var at, 12); if (!h) return;
+            if (IsTouch) { goal = h; goalAt = at; goalT = 5; stuck = 0; } else Game.I.Hud.TooFar(point);
+        }
+        Vector3 Walk(float dt)
+        {
+            if (!goal) return Vector3.zero; if (Stick.sqrMagnitude > .01f || !goal.gameObject.activeInHierarchy || (goalT -= dt) < 0) { goal = null; return Vector3.zero; }
+            var eye = transform.position + Vector3.up * Eye; var d = goalAt - eye; var flat = new Vector3(d.x, 0, d.z);
+            if (PickRay(new Ray(eye, d.normalized), null, out var at, 2.5f) == goal) { var g = goal; goal = null; g.Click(at); Game.I.Hud.TapLabel(g); return Vector3.zero; }
+            stuck = cc.velocity.magnitude < .3f ? stuck + dt : 0; if (stuck > .5f) { goal = null; Game.I.Hud.TooFar(Cam.WorldToScreenPoint(goalAt)); return Vector3.zero; }
+            return flat.normalized * 2.8f;
+        }
+
         void SetHover(Hot h) { if (h == hover) return; if (hover) hover.Glow(false); hover = h; if (h) { h.Glow(true); } }
 
         static readonly RaycastHit[] hits = new RaycastHit[48];
         public Hot Pick(Vector2 screen, out Vector3 at) => PickRay(Cam.ScreenPointToRay(screen), Station, out at);
-        public static Hot PickRay(Ray ray, Station st, out Vector3 at)
+        public static Hot PickRay(Ray ray, Station st, out Vector3 at, float range = 3.1f)
         {
-            at = default; Hot best = null; float bd = 1e9f; int n = Physics.RaycastNonAlloc(ray, hits, st ? 14 : 3.1f, 1 << 6, QueryTriggerInteraction.Collide);
+            at = default; Hot best = null; float bd = 1e9f; int n = Physics.RaycastNonAlloc(ray, hits, st ? 14 : range, 1 << 6, QueryTriggerInteraction.Collide);
             for (int i = 0; i < n; i++)
             {
                 var h = hits[i].collider.GetComponentInParent<Hot>(); if (!h || h.station != (h.isEntry ? h.station : st) || (h.isEntry && st != null)) continue;

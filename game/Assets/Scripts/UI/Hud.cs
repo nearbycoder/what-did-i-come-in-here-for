@@ -58,6 +58,7 @@ namespace Wdi
             dot.EnableInClassList("on", h); var l = h ? h.Label : null; if (string.IsNullOrEmpty(l)) { if (Time.unscaledTime > tipHide) tip.style.display = DisplayStyle.None; return; }
             var p = locked ? new Vector2(SW * .5f, SH * .5f) / scale : ToPanel(pt); tip.text = l; tip.style.display = DisplayStyle.Flex; tip.style.left = p.x + 18; tip.style.top = p.y + 14;
         }
+        public void TooFar(Vector2 sp) { var p = Game.I.Player.Locked ? new Vector2(SW * .5f, SH * .5f) / scale : ToPanel(sp); tip.text = "Too far. Get closer."; tip.style.display = DisplayStyle.Flex; tip.style.left = p.x + 18; tip.style.top = p.y + 14; tipHide = Time.unscaledTime + 1.1f; }
         public void TapLabel(Hot h) { tipHide = Time.unscaledTime + 1.1f; }
 
         public void RefreshBag()

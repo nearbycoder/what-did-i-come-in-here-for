@@ -9,7 +9,7 @@ namespace Wdi
         static Speaker S(string n, string m, string v, float p, int c) => new Speaker { name = n, model = m, voice = v, pitch = p, color = Mats.C(c) };
         public static readonly Dictionary<string, Speaker> All = new Dictionary<string, Speaker>
         {
-            ["handel"] = S("Handel", "handel", "brass", 1f, 0xf2b84b), ["placed"] = S("Ms. Placed", "placed", "reed", 1.15f, 0xcfa6ec), ["you"] = S("You", null, "reed", .9f, 0xf4f0e6),
+            ["handel"] = S("Handel", "handel", "brass", 1f, 0xf2b84b), ["placed"] = S("Ms. Placed", "placed", "reed", 1.15f, 0xcfa6ec), ["you"] = S("You", "lightbulb_big", "reed", .9f, 0xf4f0e6),
             ["captain"] = S("Captain Gill", "goldfish_face", "bubble", 1.2f, 0xf28a34), ["tibia"] = S("Great-Aunt Tibia", "skull", "bone", 1.25f, 0xe9ddc0), ["humphrey"] = S("Uncle Humerus", "skull", "bone", .75f, 0xe9ddc0), ["patella"] = S("Cousin Patella", "skull", "bone", 1.0f, 0xe9ddc0),
             ["penguin"] = S("Dr. Pengelly", "penguin_face", "squeak", 1f, 0x8fd8f5), ["phone"] = S("The Phone System", "phone_face", "reed", 1.35f, 0x9db08a), ["nana"] = S("Nana", "nana_face", "reed", .95f, 0xf49ab8), ["jack"] = S("Jack (in the box)", "jack_face", "squeak", 1.2f, 0xe0453a), ["concierge"] = S("The Concierge", "bell_desk", "reed", .7f, 0xf08a3c), ["conductor"] = S("Tannoy", "tannoy_face", "brass", .8f, 0xb5483a),
         };
@@ -28,6 +28,16 @@ namespace Wdi
             Show("handel");
         }
         public void Shoot() => cam.Render();
+        static bool Under(Transform t, string n) { for (; t; t = t.parent) if (t.name.StartsWith(n)) return true; return false; }
+        /// Cut-outs for the icon, the site and the cheat sheet.
+        public void Press(string dir)
+        {
+            System.IO.Directory.CreateDirectory(dir); var c = Cam("press", null); c.enabled = false; c.transform.localPosition = new Vector3(0, 0, -.62f); c.fieldOfView = 17; stage.gameObject.SetActive(false); var rt = new RenderTexture(1024, 1024, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 8 }; c.targetTexture = rt; key.intensity = 2.6f; var rim = Kit.Node(transform, new Vector3(.45f, .35f, -.75f), "rim").AddComponent<Light>(); rim.type = LightType.Point; rim.range = 4; rim.intensity = 1.7f; rim.color = Mats.C(0xffe9d0); var sh = new UnityEngine.Rendering.SphericalHarmonicsL2(); sh.AddAmbientLight(new Color(.62f, .58f, .6f)); var keep = RenderSettings.ambientProbe; RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Custom; RenderSettings.ambientProbe = sh;
+            void One(string m, string file, Vector3 e, float zoom = 1, System.Predicate<Transform> hide = null) { var src = Resources.Load<GameObject>("Models/" + m); if (!src) return; var h = Kit.Node(transform, Vector3.zero, "press").transform; Instantiate(src, h, false); h.localRotation = Quaternion.Euler(e); SetLayer(h.gameObject); Frame(h.gameObject, .172f * zoom); if (hide != null) foreach (var r in h.GetComponentsInChildren<Renderer>()) if (hide(r.transform)) r.enabled = false; c.Render(); RenderTexture.active = rt; var t = new Texture2D(1024, 1024, TextureFormat.RGBA32, false); t.ReadPixels(new Rect(0, 0, 1024, 1024), 0, 0); t.Apply(); RenderTexture.active = null; System.IO.File.WriteAllBytes($"{dir}/{file}.png", t.EncodeToPNG()); DestroyImmediate(t); DestroyImmediate(h.gameObject); }
+            foreach (var kv in Cast.All) if (kv.Value.model != null) One(kv.Value.model, "cast_" + kv.Key, new Vector3(2, -8, 0)); One("handel", "handel_front", Vector3.zero); One("handel", "handel_blank", Vector3.zero, 1, t => Under(t, "eye")); One("handel", "handel_left", new Vector3(6, 24, -4)); One("handel", "handel_right", new Vector3(6, -24, 4));
+            for (int i = 0; i < 10; i++) if (RoomInfo.All[i].mementoModel != null) One(RoomInfo.All[i].mementoModel, "mem_" + (i + 1), new Vector3(16, -24, 0)); foreach (var d in new[] { "door_kitchen", "door_bureau", "door_train", "door_toy", "door_dark", "door_crypt", "door_hatch", "door_ice", "door_hotel", "door_mind" }) { One(d, d, Vector3.zero); One(d, d + "_leaf", Vector3.zero, 1, t => !Under(t, "leaf")); One(d, d + "_frame", Vector3.zero, 1, t => Under(t, "leaf")); }
+            foreach (var m in new[] { "sock", "cake_home", "matchbox", "teapot", "nana", "placed", "penguin", "goldfish", "teddy", "loco", "phone", "skull", "cuckoo", "fridge", "typewriter", "sundae" }) One(m, m, new Vector3(12, -26, 0)); stage.gameObject.SetActive(true); key.intensity = 1.6f; Destroy(rim.gameObject); RenderSettings.ambientProbe = keep;
+        }
         Camera Cam(string n, RenderTexture rt) { var c = Kit.Node(transform, Vector3.zero, n).AddComponent<Camera>(); c.cullingMask = 1 << L; c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = new Color(0, 0, 0, 0); c.targetTexture = rt; c.nearClipPlane = .01f; c.farClipPlane = 5; c.allowHDR = false; return c; }
         static void SetLayer(GameObject g) { foreach (var t in g.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = L; }
         public void Show(string who)

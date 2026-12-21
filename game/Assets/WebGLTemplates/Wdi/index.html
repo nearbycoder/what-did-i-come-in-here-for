@@ -25,6 +25,8 @@ h1{font:400 clamp(30px,6vw,58px)/1.02 D,serif;margin:0 0 6px}#say{min-height:1.5
 <div id="load"><div><div class="door"><div class="leaf" id="leaf"><div class="knob"></div></div></div><h1>What Did I Come In Here For?</h1><p id="say">Trying to remember…</p><div class="bar"><i id="bar"></i></div><p id="msg"></p></div></div>
 <div id="turn">Turn your phone on its side.<br>The rooms are wider than they are tall.</div>
 <script>
+// Unity 7 beta's touch handler tries to suspend WebAssembly outside a promising call and dies. Hide JSPI and it uses the path every other browser gets.
+try{delete WebAssembly.promising;delete WebAssembly.Suspending}catch(e){}
 const $=i=>document.getElementById(i),canvas=$('unity-canvas'),say=['Trying to remember…','It was something in the kitchen…','It began with a letter…','Retracing your steps…','Was it the scissors?','It wasn’t the scissors.','Polishing the doorknob…','It’ll come to you.'];
 if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
 let n=0;const timer=setInterval(()=>{$('say').textContent=say[++n%say.length]},2600);

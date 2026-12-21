@@ -53,9 +53,9 @@ Beat. You have forgotten the matches. → *The Matches Run* (speedrun mode) unlo
 5. **Photographic Memory** — coloured safelights · developing chemistry · photo chronology · spot the difference · nonogram exposure · f-stop reciprocity · red string
 6. **Skeletons in the Closet** — bats on a stave · bone assembly · truth-telling skeletons · candle lights-out · vampire books in the mirror · family tree · epitaph sums
 7. **HMS Repression** — pipe grid · linked gauges · sonar · periscope flags · the goldfish's three-second orders · ballast jugs · hatch
-8. **Brain Freeze** — the Brr scale · sliding penguin · taste-tester mastermind · penguin matrix · ice cores · aurora · snowdoku
+8. **Brain Freeze** — snowdoku freezer tray · Nigel the sliding penguin · taste-tester mastermind · fold-and-snip snowflakes · igloo number pyramid · penguin matrix · the Brr scale
 9. **Deja Vu** — five days, two doors, one hotel room: seed & tree · juice & vintage · losing clock · tomorrow's TV · the walking painting · what went missing
-10. **The Back of Your Mind** — connect the Dots · the archive · Hanoi birthday cake · nine pedestals · the question
+10. **The Back of Your Mind** — connect the Dots · a memory game of riddles · searching the archive with and/or/but-not · nine kept things in order · Hanoi birthday cake · the question
 
 ## Cheat sheet (requested)
 The marketing site offers a stylised PDF walkthrough of every room. It is generated: `-guide out.json` makes the game dump puzzles, dependencies,

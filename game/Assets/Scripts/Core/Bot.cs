@@ -13,17 +13,17 @@ namespace Wdi
     ///   -shots <dir> [-room 3] [-solve n]   photograph rooms and every station
     public class Bot : MonoBehaviour
     {
-        public static bool Active, Fast, Touch; static string shots; static int only = 0, seeds = 4, firstSeed = 0; static readonly List<string> errors = new List<string>(); public static readonly List<string> Lines = new List<string>(); static bool cur; static string ctx = ""; public static string UiDir; public static Vector2Int Size = new Vector2Int(1600, 900);
+        public static bool Active, Fast, Touch, PressKit; static string shots, guide; static int only = 0, seeds = 4, firstSeed = 0; static readonly List<string> errors = new List<string>(); public static readonly List<string> Lines = new List<string>(); static bool cur; static string ctx = ""; public static string UiDir; public static Vector2Int Size = new Vector2Int(1600, 900);
         public static void ReadArgs()
         {
-            var a = Environment.GetCommandLineArgs(); for (int i = 0; i < a.Length; i++) { string n = i + 1 < a.Length ? a[i + 1] : ""; if (a[i] == "-bot") Active = Fast = true; if (a[i] == "-shots") { Active = Fast = true; shots = n; } if (a[i] == "-touch") Touch = true; if (a[i] == "-size") { var q = n.Split('x'); Size = new Vector2Int(int.Parse(q[0]), int.Parse(q[1])); } if (a[i] == "-ui") { UiDir = n; Save.Mute = true; } if (a[i] == "-room") only = int.Parse(n); if (a[i] == "-seeds") seeds = int.Parse(n); if (a[i] == "-seed") firstSeed = int.Parse(n); }
+            var a = Environment.GetCommandLineArgs(); for (int i = 0; i < a.Length; i++) { string n = i + 1 < a.Length ? a[i + 1] : ""; if (a[i] == "-bot") Active = Fast = true; if (a[i] == "-shots") { Active = Fast = true; shots = n; } if (a[i] == "-guide") { Active = Fast = true; guide = n; } if (a[i] == "-touch") Touch = true; if (a[i] == "-press") PressKit = true; if (a[i] == "-size") { var q = n.Split('x'); Size = new Vector2Int(int.Parse(q[0]), int.Parse(q[1])); } if (a[i] == "-ui") { UiDir = n; Save.Mute = true; } if (a[i] == "-room") only = int.Parse(n); if (a[i] == "-seeds") seeds = int.Parse(n); if (a[i] == "-seed") firstSeed = int.Parse(n); }
             if (Active) Application.logMessageReceived += (m, s, t) => { if (t == LogType.Error || t == LogType.Exception || t == LogType.Assert) { errors.Add($"{ctx}: {m} {s.Split('\n').FirstOrDefault(x => x.Contains("Wdi"))}"); } };
         }
         public static void Heard(string w, string t) => Lines.Add(w + ": " + t);
         void Err(string s) { errors.Add(ctx + ": " + s); Out("   ! " + s); }
         static void Out(string s) { Debug.Log("[bot] " + s); }
 
-        IEnumerator Start() { yield return null; if (shots != null) yield return Shots(); else yield return All(); foreach (var e in errors.Distinct()) Console.WriteLine("BOTERR " + e); Console.WriteLine($"BOTDONE errors={errors.Distinct().Count()}"); Application.Quit(errors.Count > 0 ? 1 : 0); }
+        IEnumerator Start() { yield return null; if (guide != null) yield return Guide(); else if (shots != null) yield return Shots(); else yield return All(); foreach (var e in errors.Distinct()) Console.WriteLine("BOTERR " + e); Console.WriteLine($"BOTDONE errors={errors.Distinct().Count()}"); Application.Quit(errors.Count > 0 ? 1 : 0); }
 
         IEnumerator All()
         {
@@ -81,6 +81,32 @@ namespace Wdi
         public IEnumerator Solve(ISolvable s) => s.AutoSolve(this);
 
         // ---- photographs
+        [Serializable] public class GPuz { public string id, title, nudge, clue, answer; public string[] needs; }
+        [Serializable] public class GRoom { public string title, blurb, memento, mementoModel, glyph, accent; public float gold, silver; public List<GPuz> puzzles = new List<GPuz>(); public List<string> items = new List<string>(); }
+        [Serializable] public class GAll { public string version; public List<GRoom> rooms = new List<GRoom>(); public List<string> badges = new List<string>(); }
+        /// Everything the cheat sheet needs, straight from the rooms: puzzles, order, hints, Story answers, and where the socks are.
+        IEnumerator Guide()
+        {
+            Directory.CreateDirectory(guide); var all = new GAll { version = Application.version }; var rt = new RenderTexture(900, 675, 24) { antiAliasing = 4 }; foreach (var b in Game.Badges) all.badges.Add(b.name + "|" + b.how);
+            for (int r = 0; r < 10; r++)
+            {
+                Game.I.Load(r, 0, null); for (int i = 0; i < 6; i++) yield return null; var room = Game.I.Room; var f = room.Info; var g = new GRoom { title = f.title, blurb = f.blurb, memento = f.memento, mementoModel = f.mementoModel, glyph = f.glyph.ToString(), accent = ColorUtility.ToHtmlStringRGB(f.accent), gold = f.gold, silver = f.silver };
+                foreach (var p in room.Puzzles) g.puzzles.Add(new GPuz { id = p.id, title = p.title, needs = p.needs, nudge = p.hints[0], clue = p.hints[1], answer = p.hints[2] }); foreach (var it in room.Items.Values) g.items.Add(it.name); all.rooms.Add(g);
+                Game.I.Player.enabled = false; Game.I.Cam.targetTexture = rt; var cam = Game.I.Cam; cam.fieldOfView = 56; int k = 0; var half = room.Size * .5f - Vector2.one * .3f; Physics.SyncTransforms();
+                foreach (var h in room.GetComponentsInChildren<Hot>(true)) if (h.label == "A single left sock")
+                {
+                    var hit0 = h.GetComponentsInChildren<Collider>(true); var c = hit0.Length > 0 ? hit0[0].bounds.center : h.transform.position; float best = -1; Vector3 bp = c + new Vector3(0, 1, -1.4f);
+                    foreach (var y in new[] { 1.5f, 1.1f, 2.0f, .6f }) for (int d = 0; d < 24; d++) foreach (var dist in new[] { 1.5f, 1.1f, .8f })
+                    {
+                        var p = c + Quaternion.Euler(0, d * 15, 0) * Vector3.forward * dist; p.y = y; if (Mathf.Abs(p.x) > half.x || Mathf.Abs(p.z) > half.y || Physics.CheckSphere(p, .12f)) continue; var dir = c - p; if (!Physics.Raycast(p, dir.normalized, out var ht, dir.magnitude + .2f) || ht.collider.GetComponentInParent<Hot>() != h) continue;
+                        float score = dist + (y > 1 && y < 1.8f ? .5f : 0) - Mathf.Abs(dir.normalized.y) * .4f; if (score > best) { best = score; bp = p; }
+                    }
+                    if (best < 0) Console.WriteLine($"BOT guide: room {r + 1} sock {k} has no clear view"); cam.transform.SetPositionAndRotation(bp, Quaternion.LookRotation(c - bp)); yield return null; cam.Render(); RenderTexture.active = rt; var t = new Texture2D(900, 675, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, 900, 675), 0, 0); t.Apply(); var v = cam.WorldToViewportPoint(c); File.WriteAllBytes($"{guide}/sock_{r + 1:00}_{k++}.jpg", t.EncodeToJPG(88)); Destroy(t);
+                }
+                Game.I.Player.enabled = true;
+            }
+            File.WriteAllText($"{guide}/guide.json", JsonUtility.ToJson(all, true));
+        }
         IEnumerator Shots()
         {
             Directory.CreateDirectory(shots); var rt = new RenderTexture(1600, 900, 24) { antiAliasing = 4 }; Game.I.Cam.targetTexture = rt; Fast = false; int solve = Array.IndexOf(Environment.GetCommandLineArgs(), "-solve") >= 0 ? 1 : 0;
