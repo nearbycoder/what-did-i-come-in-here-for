@@ -9,7 +9,7 @@ namespace Wdi
 {
     public partial class Hud : MonoBehaviour
     {
-        UIDocument doc; PanelSettings ps; VisualElement root, play, bag, dot, talk, face, toasts, stick, nub, veil, fade, padDot; Label clock, cardT, cardS, who, line, tip, itemName; Button back; VisualElement card, bubble;
+        UIDocument doc; PanelSettings ps; VisualElement root, play, safe, bag, dot, talk, face, toasts, stick, nub, veil, fade, padDot; Label clock, cardT, cardS, who, line, tip, itemName; Button back; VisualElement card, bubble;
         struct Line { public string who, text; } readonly Queue<Line> lines = new Queue<Line>(); string full; float shown, hold; bool talking; string faceNow = "handel"; Action onVeilClose; string veilKind; float tipHide; int lastClock = -1; float scale = 1; bool wasTouch;
         public bool Busy => veil != null; public bool Talking => talking || lines.Count > 0;
 
@@ -20,15 +20,18 @@ namespace Wdi
         public void Init()
         {
             ps = Resources.Load<PanelSettings>("UI/Panel"); doc = new GameObject("UI").AddComponent<UIDocument>(); doc.panelSettings = ps; root = doc.rootVisualElement; root.styleSheets.Add(Resources.Load<StyleSheet>("UI/Game")); root.AddToClassList("root"); root.pickingMode = PickingMode.Ignore;
-            play = El("root", root); stick = El("stick", play); nub = El("nub", play); StickAt(null, null);
-            dot = El("dot", play); tip = Lb("", "tip", play); tip.style.display = DisplayStyle.None; card = El("card", play); var ct = El("", card); cardT = Lb("", "t display", ct); cardS = Lb("", "s", ct); clock = Lb("60:00", "clock type", card);
-            var tools = El("tools", play); Bt("Notes", "tool", ToggleNotes, tools); Bt("Hint", "tool", ToggleHints, tools); Bt("Menu", "tool", ShowPause, tools);
-            itemName = Lb("", "itemname", play); bag = El("bag", play); back = Bt("Step back", "tool back", () => Game.I.Player.Unfocus(), play);
-            talk = El("talk", play); face = El("face", talk); face.pickingMode = PickingMode.Position; face.RegisterCallback<PointerDownEvent>(_ => ToggleHints()); face.style.backgroundImage = Background.FromRenderTexture(Game.I.Portrait.RT); bubble = El("bubble", talk); bubble.pickingMode = PickingMode.Position; bubble.RegisterCallback<PointerDownEvent>(_ => SkipLine()); who = Lb("", "who", bubble); line = Lb("", "line", bubble); bubble.style.display = DisplayStyle.None;
+            play = El("root", root); stick = El("stick", play); nub = El("nub", play); StickAt(null, null); safe = El("root", play);
+            dot = El("dot", play); tip = Lb("", "tip", play); tip.style.display = DisplayStyle.None; card = El("card", safe); var ct = El("", card); cardT = Lb("", "t display", ct); cardS = Lb("", "s", ct); clock = Lb("60:00", "clock type", card);
+            var tools = El("tools", safe); Bt("Notes", "tool", ToggleNotes, tools); Bt("Hint", "tool", ToggleHints, tools); Bt("Menu", "tool", ShowPause, tools);
+            itemName = Lb("", "itemname", safe); bag = El("bag", safe); back = Bt("Step back", "tool back", () => Game.I.Player.Unfocus(), safe);
+            talk = El("talk", safe); face = El("face", talk); face.pickingMode = PickingMode.Position; face.RegisterCallback<PointerDownEvent>(_ => ToggleHints()); face.style.backgroundImage = Background.FromRenderTexture(Game.I.Portrait.RT); bubble = El("bubble", talk); bubble.pickingMode = PickingMode.Position; bubble.RegisterCallback<PointerDownEvent>(_ => SkipLine()); who = Lb("", "who", bubble); line = Lb("", "line", bubble); bubble.style.display = DisplayStyle.None;
             toasts = El("toasts", root); padDot = El("dot on", root); padDot.style.display = DisplayStyle.None; fade = El("fade", root); fade.style.display = DisplayStyle.None; play.style.display = DisplayStyle.None; Rescale();
         }
         static int sw, sh; static int SW { get => sw > 0 ? sw : Screen.width; set => sw = value; } static int SH { get => sh > 0 ? sh : Screen.height; set => sh = value; }
-        void Rescale() { float s = Mathf.Min(SW / 1280f, SH / 720f); if (Application.isMobilePlatform || Game.I.Player && Game.I.Player.IsTouch) s = Mathf.Max(s, Mathf.Min(SH / 650f, SW / 1060f)); scale = Mathf.Clamp(s, .55f, 5) * Save.D.uiScale; ps.scale = scale; }
+        void Rescale() { float s = Mathf.Min(SW / 1280f, SH / 720f); if (Application.isMobilePlatform || Game.I.Player && Game.I.Player.IsTouch) s = Mathf.Max(s, Mathf.Min(SH / 650f, SW / 1060f)); scale = Mathf.Clamp(s, .55f, 5) * Save.D.uiScale; ps.scale = scale; if (safe == null) return;
+            var a = sw > 0 ? new Rect(sw * Bot.Notch, 0, sw * (1 - 2 * Bot.Notch), sh) : Screen.safeArea; float side = Mathf.Max(0, Mathf.Max(a.xMin, SW - a.xMax) / scale - 8), low = Mathf.Max(0, a.yMin / scale - 12); if (Mathf.Abs(side - inset.x) + Mathf.Abs(low - inset.y) < .5f && inTitle == titleEl) return;
+            inset = new Vector2(side, low); inTitle = titleEl; safe.style.left = safe.style.right = side; safe.style.bottom = low; toasts.style.right = 22 + side; if (titleEl != null) { titleEl.Q(className: "title").style.left = side; titleEl.Q(className: "foot").style.left = 64 + side; } }
+        Vector2 inset; VisualElement inTitle;
         Vector2 ToPanel(Vector2 sp) => new Vector2(sp.x, SH - sp.y) / scale;
         public bool Over(Vector2 sp) { if (veil != null) return true; var p = root.panel?.Pick(ToPanel(sp)); return p != null && p != root && p != doc.rootVisualElement; }
 

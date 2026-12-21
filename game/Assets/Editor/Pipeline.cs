@@ -54,6 +54,7 @@ namespace Wdi.EditorTools
         [MenuItem("WDI/Set up project")]
         public static void Setup()
         {
+            System.IO.Directory.CreateDirectory("Assets/StreamingAssets"); foreach (var f in new[] { "LICENSE", "THIRD_PARTY.md" }) System.IO.File.Copy("../" + f, "Assets/StreamingAssets/" + f + (f == "LICENSE" ? ".txt" : ""), true); AssetDatabase.Refresh();
             Materials(); AssetDatabase.ImportAsset("Assets/Resources/Models", ImportAssetOptions.ImportRecursive | ImportAssetOptions.ForceUpdate); Fonts(); UiFonts(); Rendering(); Ui(); Scene(); Player();
             AssetDatabase.SaveAssets(); AssetDatabase.Refresh();
             Debug.Log("WDI setup complete");
@@ -131,7 +132,8 @@ namespace Wdi.EditorTools
                 Set(so, "m_AdditionalLightShadowsSupported", true); Set(so, "m_SoftShadowsSupported", true); Set(so, "m_SoftShadowQuality", pc ? 2 : 1); Set(so, "m_AdditionalLightsShadowmapResolution", pc ? 2048 : 1024); Set(so, "m_MainLightShadowmapResolution", pc ? 2048 : 1024);
                 Set(so, "m_ShadowDepthBias", .6f); Set(so, "m_ShadowNormalBias", .5f); so.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(a);
                 var rd = Load<UniversalRendererData>($"Assets/Settings/{n}_Renderer.asset"); rd.renderingMode = RenderingMode.Forward; EditorUtility.SetDirty(rd);
-                foreach (var f in rd.rendererFeatures) if (f && f.name.Contains("AmbientOcclusion")) { var fo = new SerializedObject(f); Set(fo, "m_Settings.Intensity", 1.5f); Set(fo, "m_Settings.Radius", .22f); Set(fo, "m_Settings.DirectLightingStrength", .3f); Set(fo, "m_Settings.Downsample", true); fo.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(f); }
+// no renderer features: after switching platforms Unity 7 beta can strip SSAO's shaders and then every frame is black
+                foreach (var f in rd.rendererFeatures.ToArray()) if (f) { AssetDatabase.RemoveObjectFromAsset(f); UnityEngine.Object.DestroyImmediate(f, true); } var ro = new SerializedObject(rd); ro.FindProperty("m_RendererFeatures").ClearArray(); ro.FindProperty("m_RendererFeatureMap").ClearArray(); ro.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(rd);
             }
         }
 
