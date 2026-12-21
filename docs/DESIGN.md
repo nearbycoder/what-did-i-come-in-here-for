@@ -56,3 +56,7 @@ Beat. You have forgotten the matches. → *The Matches Run* (speedrun mode) unlo
 8. **Brain Freeze** — the Brr scale · sliding penguin · taste-tester mastermind · penguin matrix · ice cores · aurora · snowdoku
 9. **Deja Vu** — five days, two doors, one hotel room: seed & tree · juice & vintage · losing clock · tomorrow's TV · the walking painting · what went missing
 10. **The Back of Your Mind** — connect the Dots · the archive · Hanoi birthday cake · nine pedestals · the question
+
+## Cheat sheet (requested)
+The marketing site offers a stylised PDF walkthrough of every room. It is generated: `-guide out.json` makes the game dump puzzles, dependencies,
+hints and Story answers (seed 0); `tools/guide.py` lays it out with room photographs and prints it.

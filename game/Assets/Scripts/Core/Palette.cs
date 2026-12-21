@@ -30,8 +30,8 @@ namespace Wdi
         static Palette()
         {
             // woods
-            M("wood", 0xb07a48, .4f, 0, "wood", 1.6f, .5f); M("wood_dark", 0x5b3524, .5f, 0, "wood", 1.6f, .5f); M("wood_red", 0x7d3520, .62f, 0, "wood", 1.6f, .4f);
-            M("wood_pale", 0xd9b382, .35f, 0, "wood", 1.6f, .5f); M("wood_grey", 0x8a8178, .2f, 0, "wood", 1.6f, .8f); M("wood_black", 0x2a211f, .55f, 0, "wood", 1.6f, .5f);
+            M("wood", 0xb07a48, .4f, 0, "wood", 1.6f, .28f); M("wood_dark", 0x5b3524, .5f, 0, "wood", 1.6f, .28f); M("wood_red", 0x7d3520, .62f, 0, "wood", 1.6f, .25f);
+            M("wood_pale", 0xd9b382, .35f, 0, "wood", 1.6f, .28f); M("wood_grey", 0x8a8178, .2f, 0, "wood", 1.6f, .8f); M("wood_black", 0x2a211f, .55f, 0, "wood", 1.6f, .28f);
             M("planks", 0xa8764a, .45f, 0, "planks", .5f, 1); M("planks_dark", 0x5a382a, .5f, 0, "planks", .5f, 1); M("planks_grey", 0x857b73, .25f, 0, "planks", .5f, 1.2f); M("planks_pale", 0xd8b58a, .45f, 0, "planks", .5f, 1);
             // metals
             M("brass", 0xe0aa4e, .74f, .92f, "metal", 2, .4f, .5f); M("gold", 0xffc857, .82f, .95f); M("copper", 0xd4794e, .72f, .92f, "metal", 2, .4f, .5f);
@@ -48,7 +48,7 @@ namespace Wdi
             M("fabric_red", 0x9e2b32, .1f, 0, "fabric", 5, .7f); M("fabric_green", 0x3c6b4c, .1f, 0, "fabric", 5, .7f); M("fabric_blue", 0x36538a, .1f, 0, "fabric", 5, .7f); M("fabric_cream", 0xeadcc0, .1f, 0, "fabric", 5, .7f);
             M("fabric_lilac", 0xb99bd6, .1f, 0, "fabric", 5, .7f); M("fabric_orange", 0xd9702c, .1f, 0, "fabric", 5, .7f); M("fabric_brown", 0x6d4630, .1f, 0, "fabric", 5, .7f); M("fabric_white", 0xf5f2ec, .1f, 0, "fabric", 5, .6f);
             M("velvet", 0x6e1230, .25f, 0, "fabric", 6, .4f, 1, .6f); M("velvet_purple", 0x43246e, .25f, 0, "fabric", 6, .4f, 1, .6f);
-            M("leather", 0x6b3a22, .5f, 0, "leather", 3, .8f); M("leather_green", 0x25503c, .5f, 0, "leather", 3, .8f); M("leather_blue", 0x2c4468, .5f, 0, "leather", 3, .8f); M("leather_red", 0x86262a, .5f, 0, "leather", 3, .8f);
+            M("leather", 0x6b3a22, .5f, 0, "leather", 7, .28f); M("leather_green", 0x25503c, .5f, 0, "leather", 7, .28f); M("leather_blue", 0x2c4468, .5f, 0, "leather", 7, .28f); M("leather_red", 0x86262a, .5f, 0, "leather", 7, .28f);
             M("paper", 0xf4ead2, .15f, 0, "paper", 3, .5f); M("paper_old", 0xdcc393, .12f, 0, "paper", 3, .8f); M("card", 0xc79a62, .15f, 0, "paper", 3, .8f); M("cork", 0xb98a55, .08f, 0, "carpet", 4, 1.2f);
             M("leaf", 0x3f8f45, .4f); M("leaf_dark", 0x27613a, .4f); M("soil", 0x4a3022, .05f, 0, "carpet", 4, 1.5f); M("wax", 0xf7e8c4, .5f, 0, null, 1, 1, 1, .35f); M("rubber", 0x26262a, .25f); M("food_brown", 0x9a5a2a, .35f, 0, "carpet", 5, .8f, .7f);
             M("terracotta", 0xc2643c, .2f, 0, "concrete", 2, .4f, .6f); M("cheese", 0xf6c247, .4f); M("choc", 0x4b2a1c, .6f);

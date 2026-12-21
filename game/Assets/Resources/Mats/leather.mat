@@ -29,7 +29,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Bump: 0.8
+    - _Bump: 0.28
     - _Cull: 2
     - _Glow: 0
     - _Metal: 0
@@ -37,7 +37,7 @@ Material:
     - _Rim: 0.12
     - _Smooth: 0.5
     - _TexAmt: 1
-    - _Tile: 3
+    - _Tile: 7
     m_Colors:
     - _Color: {r: 0.41960785, g: 0.22745098, b: 0.13333334, a: 1}
     - _Color2: {r: 0, g: 0, b: 0, a: 0}
