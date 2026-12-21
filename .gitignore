@@ -1,0 +1,15 @@
+/dist/
+/signing/
+game/[Ll]ibrary/
+game/[Tt]emp/
+game/[Oo]bj/
+game/[Bb]uild*/
+game/[Ll]ogs/
+game/[Uu]ser[Ss]ettings/
+game/*.csproj
+game/*.sln
+game/*.slnx
+game/Assets/*.csproj
+*.blend1
+__pycache__/
+.DS_Store
