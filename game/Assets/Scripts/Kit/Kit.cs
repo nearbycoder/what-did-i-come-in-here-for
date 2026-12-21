@@ -86,11 +86,11 @@ namespace Wdi
             string keys = "789456123C0>"; for (int i = 0; i < 12; i++) { char c = keys[i]; var b = Btn(g.transform, new Vector3((i % 3 - 1) * .08f, .06f - (i / 3) * .07f, 0), new Vector2(.068f, .058f), c == '>' ? "OK" : c.ToString(), c == 'C' ? "red" : c == '>' ? "green" : key, () => pad.Key(c), c == 'C' || c == '>' ? Pale : Ink); pad.keys[c] = b; }
             pad.Refresh(); return pad;
         }
-        public static Dial Dial(Transform p, Vector3 lp, float r, string[] marks, int start, Action<int> change, string mat = "bakelite", float sweep = 360, float ts = 0, bool labels = true, string ink = "FFF4DC")
+        public static Dial Dial(Transform p, Vector3 lp, float r, string[] marks, int start, Action<int> change, string mat = "bakelite", float sweep = 360, float ts = 0, bool labels = true, string ink = "FFF4DC", float spread = 1.42f)
         {
             var g = Node(p, lp, "dial"); var d = g.AddComponent<Dial>(); d.n = marks.Length; d.index = start; d.change = change; d.sweep = sweep; d.marks = marks;
             d.knob = Node(g.transform, Vector3.zero, "knob").transform; Cyl(d.knob, new Vector3(0, 0, -.012f), r, .03f, mat, new Vector3(90, 0, 0), .006f); Cyl(d.knob, new Vector3(0, 0, -.034f), r * .72f, .03f, mat, new Vector3(90, 0, 0), .008f); Box(d.knob, new Vector3(0, r * .5f, -.046f), new Vector3(r * .14f, r * .85f, .014f), "ivory", .003f);
-            if (labels) for (int i = 0; i < d.n; i++) { float a = d.Angle(i) * Mathf.Deg2Rad; Text(g.transform, new Vector3(Mathf.Sin(a), Mathf.Cos(a), 0) * r * 1.42f + new Vector3(0, 0, -.004f), marks[i], ts > 0 ? ts : r * .34f, HexC(ink), Body, r * 2); }
+            if (labels) for (int i = 0; i < d.n; i++) { float a = d.Angle(i) * Mathf.Deg2Rad; Text(g.transform, new Vector3(Mathf.Sin(a), Mathf.Cos(a), 0) * r * spread + new Vector3(0, 0, -.004f), marks[i], ts > 0 ? ts : r * .34f, HexC(ink), Body, r * 2); }
             d.Refresh(true); var h = Hot(g, "Turn", null); h.useAt = d.ClickAt; h.labelFn = () => d.marks[d.index]; var bc = g.AddComponent<BoxCollider>(); bc.isTrigger = true; bc.size = new Vector3(r * 2.1f, r * 2.1f, .08f); bc.center = new Vector3(0, 0, -.02f); return d;
         }
         public static Color HexC(string h) { ColorUtility.TryParseHtmlString("#" + h, out var c); return c; }

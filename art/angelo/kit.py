@@ -86,7 +86,7 @@ class B:
         for i in range(n):
             d = ((P[(i + 1) % n] - P[i - 1]) if closed else (P[min(i + 1, n - 1)] - P[max(i - 1, 0)])).normalized()
             if up is None: up = Vector((0, 1, 0)) if abs(d.y) < .9 else Vector((1, 0, 0))
-            x = up.cross(d).normalized(); y = d.cross(x).normalized(); up = y; rr = r if taper is None else r * (1 + (taper - 1) * i / (n - 1))
+            x = up.cross(d).normalized(); y = d.cross(x).normalized(); up = y; rr = r if taper is None else r * taper[min(i, len(taper) - 1)] if hasattr(taper, '__len__') else r * (1 + (taper - 1) * i / (n - 1))
             rings.append([t.verts.new(P[i] + x * math.cos(a * 2 * pi / seg) * rr + y * math.sin(a * 2 * pi / seg) * rr) for a in range(seg)])
         for i in range(n if closed else n - 1):
             a, b = rings[i], rings[(i + 1) % n]

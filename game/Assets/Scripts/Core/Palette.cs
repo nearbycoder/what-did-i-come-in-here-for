@@ -63,6 +63,7 @@ namespace Wdi
             P("checker_floor", 0xf3ead4, 0x3d8f86, "checker", .5f, .7f); P("checker_bw", 0xeeeae0, 0x26242a, "checker", .5f, .7f); P("wp_kitchen", 0xfbe9bd, 0xf2c66d, "dots", 1.1f); P("wp_gingham", 0xfdf3df, 0xe06a55, "gingham", 1.2f);
             P("wp_damask", 0x4a2a5c, 0x2d1740, "damask", .55f, .3f); P("wp_stripes", 0x6d2230, 0x57151f, "stripes", .8f, .25f); P("wp_70s", 0xf0a040, 0xa8431d, "seventies", .5f); P("carpet_70s", 0x8c3b1a, 0xe39a3a, "zigzag", .5f, .05f);
             P("wp_toy", 0x6fc3e8, 0xffffff, "dots", .45f); P("floor_toy", 0xf6b53d, 0xe2572f, "checker", .35f, .6f); P("terrazzo", 0xe6e1d4, 0x6d7f7c, "terrazzo", .8f, .6f); P("wp_bureau", 0xd6cfae, 0xc3ba93, "stripes", .7f); P("carpet_bureau", 0x5d6a56, 0x4c5847, "zigzag", 1.4f, .05f);
+            P("wp_train", 0x8c3432, 0x7a2829, "damask", .9f, .25f); P("wp_skull", 0x3a3348, 0x4b4260, "damask", .7f, .25f); P("wp_noir", 0x3a3a40, 0x33333a, "stripes", .8f, .2f); P("wp_tiki", 0xf2c18a, 0xd9784a, "seventies", .7f);
             // light
             E("glow_warm", 0xffd28a, 3f); E("glow_white", 0xfff6e6, 2.6f); E("glow_red", 0xff3a24, 2.6f); E("glow_green", 0x4cff7a, 2.0f); E("glow_blue", 0x4aa8ff, 2.4f); E("glow_purple", 0xb05cff, 2.4f); E("glow_teal", 0x3affe0, 1.9f); E("glow_amber", 0xffa227, 2.5f); E("glow_pink", 0xff6ab0, 2.3f);
             E("lamp_off", 0x4a4640, 0f, 1f); E("screen", 0x0f2a22, .35f, .3f); E("screen_dark", 0x11151a, .1f, .6f); E("fire", 0xff7a1e, 5f); E("moon", 0xcfe2ff, 2.2f); E("void", 0xfff3d2, 1.6f);
