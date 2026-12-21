@@ -9,10 +9,11 @@ namespace Wdi
     public partial class Hud
     {
         VisualElement titleEl;
+        static Texture2D shadeTex; static Texture2D Shade() { if (shadeTex) return shadeTex; shadeTex = new Texture2D(128, 1, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp }; for (int i = 0; i < 128; i++) { float x = i / 127f; shadeTex.SetPixel(i, 0, new Color(.05f, .03f, .06f, .93f * (1 - Mathf.SmoothStep(.35f, 1, x)))); } shadeTex.Apply(); return shadeTex; }
         void HideTitle() { titleEl?.RemoveFromHierarchy(); titleEl = null; }
         public void ShowTitle()
         {
-            CloseVeil(true); HideTitle(); play.style.display = DisplayStyle.None; Fade(false); titleEl = El("root"); root.Insert(0, titleEl); var t = El("title", titleEl); var d = Save.D;
+            CloseVeil(true); HideTitle(); play.style.display = DisplayStyle.None; Fade(false); titleEl = El("root"); root.Insert(0, titleEl); var shade = El("", titleEl); shade.style.position = Position.Absolute; shade.style.left = shade.style.top = shade.style.bottom = 0; shade.style.width = Length.Percent(72); shade.style.backgroundImage = Background.FromTexture2D(Shade()); shade.pickingMode = PickingMode.Ignore; var t = El("title", titleEl); var d = Save.D;
             Lb("THE BUREAU OF FORGOTTEN REASONS PRESENTS", "kick type", t); Lb("What Did I\nCome In\nHere For?", "big display", t); Lb(d.finished ? "You remembered. Then you forgot the matches. Ten rooms, a talking doorknob, and a cake going stale." : "You walked into the kitchen and forgot why. So does everybody. But this time you fell out after the thought. Ten rooms. One talking doorknob.", "sub", t);
             int cur = Mathf.Clamp(Save.Done, 0, 9); var r = El("row", t); r.style.flexWrap = Wrap.Wrap;
             if (!d.started) Bt("Walk in", "btn", () => Go(() => Game.I.StartStory(0, false)), r); else if (!d.finished) Bt($"Continue: Room {cur + 1}", "btn", () => Go(() => Game.I.StartStory(cur, true)), r); else Bt("The Matches Run", "btn", ShowRun, r);
@@ -83,7 +84,7 @@ namespace Wdi
             L("FOR", 14, "type", 14); L("everyone who has ever stood in a kitchen, looking at a drawer,\nwaiting for it to come back to them.", 20, "", 40); L("And for the people in the next room,\nwho are happy you came in either way.", 20, "", 80);
             if (ending) { L("…you have forgotten the matches.", 26, "display", 20); L("The Matches Run is now open.", 18, "", 200); } else L("Free and open source, MIT licence", 16, "", 200);
             float y = 0; bool done = false; Button b = null; b = Bt(ending ? "Oh no" : "Back", "btn", () => { if (done) return; done = true; veil.RemoveFromHierarchy(); veil = null; veilKind = null; if (ending) { Save.D.finished = true; g.Badge("end"); Save.Write(); g.Title(); } }, veil); b.style.position = Position.Absolute; b.style.right = 26; b.style.bottom = 22; if (ending) { Audio.Music("music_home"); }
-            veil.schedule.Execute(() => { y += .8f; col.style.top = new StyleLength(StyleKeyword.Auto); col.style.top = Screen.height / scale * (ending ? .95f : .12f) - y; }).Every(16);
+            veil.schedule.Execute(() => { y += .8f; col.style.top = new StyleLength(StyleKeyword.Auto); col.style.top = SH / scale * (ending ? .95f : .12f) - y; }).Every(16);
         }
     }
 }

@@ -25,7 +25,7 @@ namespace Wdi
             try { D = JsonUtility.FromJson<SaveData>(PlayerPrefs.GetString(Key, "")) ?? new SaveData(); } catch { D = new SaveData(); }
             while (D.rooms.Count < 10) D.rooms.Add(new RoomSave());
         }
-        public static void Write() { if (Bot.Active) return; PlayerPrefs.SetString(Key, JsonUtility.ToJson(D)); PlayerPrefs.Save(); }
+        public static bool Mute; public static void Write() { if (Mute) return;  if (Bot.Active) return; PlayerPrefs.SetString(Key, JsonUtility.ToJson(D)); PlayerPrefs.Save(); }
         public static void Wipe() { var o = D; D = new SaveData { sens = o.sens, music = o.music, sfx = o.sfx, voice = o.voice, uiScale = o.uiScale, invertY = o.invertY, reduceMotion = o.reduceMotion, quality = o.quality, dragLook = o.dragLook }; while (D.rooms.Count < 10) D.rooms.Add(new RoomSave()); Write(); }
         public static int Socks { get { int n = 0; foreach (var r in D.rooms) n += r.socks.Count; return n; } }
         public static int Done { get { int n = 0; foreach (var r in D.rooms) if (r.done) n++; return n; } }

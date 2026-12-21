@@ -14,7 +14,7 @@ namespace Wdi
         public bool Busy => veil != null; public bool Talking => talking || lines.Count > 0;
 
         static VisualElement El(string cls, VisualElement p = null) { var e = new VisualElement(); foreach (var c in cls.Split(' ')) e.AddToClassList(c); p?.Add(e); e.pickingMode = PickingMode.Ignore; return e; }
-        static Label Lb(string t, string cls, VisualElement p = null) { var e = new Label(t); foreach (var c in cls.Split(' ')) if (c != "") e.AddToClassList(c); p?.Add(e); e.pickingMode = PickingMode.Ignore; return e; }
+        static Label Lb(string t, string cls, VisualElement p = null) { var e = new Label(Rich(t)); foreach (var c in cls.Split(' ')) if (c != "") e.AddToClassList(c); p?.Add(e); e.pickingMode = PickingMode.Ignore; return e; }
         static Button Bt(string t, string cls, Action a, VisualElement p = null) { var e = new Button(() => { Audio.Play("ui"); a(); }) { text = t }; e.RemoveFromClassList("unity-button"); foreach (var c in cls.Split(' ')) e.AddToClassList(c); p?.Add(e); e.focusable = false; return e; }
 
         public void Init()
@@ -27,8 +27,9 @@ namespace Wdi
             talk = El("talk", play); face = El("face", talk); face.pickingMode = PickingMode.Position; face.RegisterCallback<PointerDownEvent>(_ => ToggleHints()); face.style.backgroundImage = Background.FromRenderTexture(Game.I.Portrait.RT); bubble = El("bubble", talk); bubble.pickingMode = PickingMode.Position; bubble.RegisterCallback<PointerDownEvent>(_ => SkipLine()); who = Lb("", "who", bubble); line = Lb("", "line", bubble); bubble.style.display = DisplayStyle.None;
             toasts = El("toasts", root); padDot = El("dot on", root); padDot.style.display = DisplayStyle.None; fade = El("fade", root); fade.style.display = DisplayStyle.None; play.style.display = DisplayStyle.None; Rescale();
         }
-        void Rescale() { float s = Mathf.Min(Screen.width / 1280f, Screen.height / 720f); if (Application.isMobilePlatform || Game.I.Player && Game.I.Player.IsTouch) s = Mathf.Max(s, Screen.height / 620f * .95f); scale = Mathf.Clamp(s, .55f, 5) * Save.D.uiScale; ps.scale = scale; }
-        Vector2 ToPanel(Vector2 sp) => new Vector2(sp.x, Screen.height - sp.y) / scale;
+        static int sw, sh; static int SW { get => sw > 0 ? sw : Screen.width; set => sw = value; } static int SH { get => sh > 0 ? sh : Screen.height; set => sh = value; }
+        void Rescale() { float s = Mathf.Min(SW / 1280f, SH / 720f); if (Application.isMobilePlatform || Game.I.Player && Game.I.Player.IsTouch) s = Mathf.Max(s, Mathf.Min(SH / 650f, SW / 1060f)); scale = Mathf.Clamp(s, .55f, 5) * Save.D.uiScale; ps.scale = scale; }
+        Vector2 ToPanel(Vector2 sp) => new Vector2(sp.x, SH - sp.y) / scale;
         public bool Over(Vector2 sp) { if (veil != null) return true; var p = root.panel?.Pick(ToPanel(sp)); return p != null && p != root && p != doc.rootVisualElement; }
 
         void Update()
@@ -47,7 +48,7 @@ namespace Wdi
         }
 
         // ---- playing
-        public void EnterRoom(Room r) { CloseVeil(true); play.style.display = DisplayStyle.Flex; cardT.text = r.Info.title; cardS.text = r.Info.sub + (Game.I.Mode == Mode.Run ? "  ·  Matches Run" : Game.I.Mode == Mode.Trial ? "  ·  " + Game.I.SeedName : ""); card.style.borderLeftColor = r.Info.accent; back.style.display = DisplayStyle.None; RefreshBag(); lastClock = -1; Fade(false); }
+        public void EnterRoom(Room r) { CloseVeil(true); HideTitle(); play.style.display = DisplayStyle.Flex; cardT.text = r.Info.title; cardS.text = r.Info.sub + (Game.I.Mode == Mode.Run ? "  ·  Matches Run" : Game.I.Mode == Mode.Trial ? "  ·  " + Game.I.SeedName : ""); card.style.borderLeftColor = r.Info.accent; back.style.display = DisplayStyle.None; RefreshBag(); lastClock = -1; Fade(false); }
         public void Fade(bool to, Action then = null, float d = .7f) { fade.style.display = DisplayStyle.Flex; Tw.To(this, d, x => fade.style.opacity = to ? x : 1 - x, () => { if (!to) fade.style.display = DisplayStyle.None; then?.Invoke(); }); }
         public void OnFocus(Station s) { back.style.display = s ? DisplayStyle.Flex : DisplayStyle.None; dot.style.display = s ? DisplayStyle.None : DisplayStyle.Flex; }
         public void StickAt(Vector2? a, Vector2? b) { if (stick == null) return; stick.style.display = nub.style.display = a.HasValue ? DisplayStyle.Flex : DisplayStyle.None; if (!a.HasValue) return; var p = ToPanel(a.Value); var q = ToPanel(b.Value); stick.style.left = p.x; stick.style.top = p.y; nub.style.left = q.x; nub.style.top = q.y; }
@@ -55,7 +56,7 @@ namespace Wdi
         public void Pointer(Hot h, Vector2 pt, bool locked)
         {
             dot.EnableInClassList("on", h); var l = h ? h.Label : null; if (string.IsNullOrEmpty(l)) { if (Time.unscaledTime > tipHide) tip.style.display = DisplayStyle.None; return; }
-            var p = locked ? new Vector2(Screen.width * .5f, Screen.height * .5f) / scale : ToPanel(pt); tip.text = l; tip.style.display = DisplayStyle.Flex; tip.style.left = p.x + 18; tip.style.top = p.y + 14;
+            var p = locked ? new Vector2(SW * .5f, SH * .5f) / scale : ToPanel(pt); tip.text = l; tip.style.display = DisplayStyle.Flex; tip.style.left = p.x + 18; tip.style.top = p.y + 14;
         }
         public void TapLabel(Hot h) { tipHide = Time.unscaledTime + 1.1f; }
 
@@ -73,9 +74,11 @@ namespace Wdi
         public void Toast(string s) { if (Bot.Active) return; var t = Lb(s, "toast", toasts); t.style.opacity = 0; Tw.To(this, .25f, x => t.style.opacity = x); Tw.To(this, .5f, x => t.style.opacity = 1 - x, () => t.RemoveFromHierarchy(), 3.2f); }
 
         // ---- talking
-        public void Say(string w, string text) { if (Bot.Active) { Bot.Heard(w, text); return; } foreach (var l in lines) if (l.text == text) return; if (talking && full == text) return; if (lines.Count > 7) lines.Dequeue(); lines.Enqueue(new Line { who = w, text = text }); if (talking && hold > 0 && lines.Count == 1) hold = Mathf.Min(hold, .5f); }
+        public void Say(string w, string text) { if (Bot.Active) { Bot.Heard(w, text); return; } foreach (var l in lines) if (l.text == text) return; if (talking && full == text) return; if (lines.Count > 13) lines.Dequeue(); lines.Enqueue(new Line { who = w, text = text }); if (talking && hold > 0 && lines.Count == 1) hold = Mathf.Min(hold, .5f); }
         public void ClearTalk() { lines.Clear(); talking = false; if (bubble != null) bubble.style.display = DisplayStyle.None; }
-        void SkipLine() { if (!talking) return; if (shown < full.Length) { shown = full.Length; line.text = full; } else hold = 0; }
+        /// *Stress* in the script becomes italics on screen.
+        static string Rich(string t) => t.IndexOf('*') < 0 ? t : System.Text.RegularExpressions.Regex.Replace(t, @"\*([\w\u0001][^*\n]*)\*", "<i>$1</i>");
+        void SkipLine() { if (!talking) return; if (shown < full.Length) { shown = full.Length; line.text = Rich(full); } else hold = 0; }
         void Speak(float dt)
         {
             if (!talking)
@@ -84,7 +87,7 @@ namespace Wdi
             }
             if (shown < full.Length)
             {
-                float a = shown; shown = Mathf.Min(full.Length, shown + dt * 46); if ((int)a / 3 != (int)shown / 3 && char.IsLetter(full[Mathf.Min(full.Length - 1, (int)shown)])) Audio.Babble(Cast.All[faceNow].pitch, Cast.All[faceNow].voice); line.text = full.Substring(0, (int)shown) + "<color=#00000000>" + full.Substring((int)shown) + "</color>"; Game.I.Portrait.Talk(.1f);
+                float a = shown; shown = Mathf.Min(full.Length, shown + dt * 46); if ((int)a / 3 != (int)shown / 3 && char.IsLetter(full[Mathf.Min(full.Length - 1, (int)shown)])) Audio.Babble(Cast.All[faceNow].pitch, Cast.All[faceNow].voice); line.text = Rich(full.Substring(0, (int)shown) + "\u0001" + full.Substring((int)shown)).Replace("\u0001", "<color=#00000000>") + "</color>"; Game.I.Portrait.Talk(.1f);
             }
             else { hold -= dt; if (hold <= 0) { talking = false; if (lines.Count == 0) { bubble.style.display = DisplayStyle.None; Audio.Duck(false); if (Cast.All[faceNow].model != "handel") { Game.I.Portrait.Show("handel"); var c = Cast.All["handel"].color; face.style.borderTopColor = face.style.borderBottomColor = face.style.borderLeftColor = face.style.borderRightColor = c; } } } }
         }

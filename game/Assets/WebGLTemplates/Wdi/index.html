@@ -1,1 +1,45 @@
-<!doctype html><html><body><script src="Build/{{{ LOADER_FILENAME }}}"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Play · What Did I Come In Here For?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Came In Here"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#160f15">
+<link rel="manifest" href="TemplateData/app.webmanifest"><link rel="icon" href="TemplateData/icon-192.png"><link rel="apple-touch-icon" href="TemplateData/icon-192.png">
+<style>
+@font-face{font-family:D;src:url(TemplateData/display.ttf)}@font-face{font-family:B;src:url(TemplateData/body.ttf)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#160f15;color:#fff4dc;font:17px/1.45 B,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0}
+#load{position:fixed;inset:0;display:grid;place-items:center;text-align:center;background:radial-gradient(90% 90% at 50% 40%,#33212b,#160f15);transition:opacity .7s;padding:24px}#load.gone{opacity:0;pointer-events:none}
+h1{font:400 clamp(30px,6vw,58px)/1.02 D,serif;margin:0 0 6px}#say{min-height:1.5em;color:#e9d7bd;margin:0 0 22px}
+.door{position:relative;width:104px;height:168px;margin:0 auto 24px;background:#ffe9ae;border:9px solid #e8d3a2;border-bottom:0;border-radius:6px 6px 0 0;perspective:520px}
+.leaf{position:absolute;inset:0;background:#b5372c;transform-origin:0 50%;transition:transform .35s ease-out;border-radius:2px}.leaf:before,.leaf:after{content:"";position:absolute;left:14px;right:14px;height:50px;border:4px solid #942a21;border-radius:4px}.leaf:before{top:13px}.leaf:after{bottom:15px}
+.knob{position:absolute;right:5px;top:73px;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff0b0,#e0a63c 55%,#9a641a)}
+.bar{width:min(330px,76vw);height:9px;border-radius:9px;background:#ffffff1c;margin:auto;overflow:hidden}.bar i{display:block;height:100%;width:0;background:#f2b84b;border-radius:9px;transition:width .25s}
+#msg{display:none;max-width:560px;margin:18px auto 0;color:#ffcfc2}#msg a{color:#f2b84b}
+#turn{position:fixed;inset:0;display:none;place-items:center;text-align:center;background:#160f15;font:400 26px/1.25 D,serif;padding:30px}@media (orientation:portrait) and (max-width:640px){body.touch #turn{display:grid}}
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="load"><div><div class="door"><div class="leaf" id="leaf"><div class="knob"></div></div></div><h1>What Did I Come In Here For?</h1><p id="say">Trying to remember…</p><div class="bar"><i id="bar"></i></div><p id="msg"></p></div></div>
+<div id="turn">Turn your phone on its side.<br>The rooms are wider than they are tall.</div>
+<script>
+const $=i=>document.getElementById(i),canvas=$('unity-canvas'),say=['Trying to remember…','It was something in the kitchen…','It began with a letter…','Retracing your steps…','Was it the scissors?','It wasn’t the scissors.','Polishing the doorknob…','It’ll come to you.'];
+if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
+let n=0;const timer=setInterval(()=>{$('say').textContent=say[++n%say.length]},2600);
+function fail(m){clearInterval(timer);$('say').textContent='We have forgotten how to start.';$('msg').style.display='block';$('msg').textContent=m+' ';const a=document.createElement('a');a.href='../#download';a.textContent='The downloads work without a browser.';$('msg').append(a)}
+const gl=document.createElement('canvas').getContext('webgl2');
+if(!gl)fail('This browser doesn’t offer WebGL 2, which the rooms are made of.');
+else{const s=document.createElement('script');s.src='Build/{{{ LOADER_FILENAME }}}';s.onerror=()=>fail('Part of the game didn’t download.');s.onload=()=>{
+ const q=new URLSearchParams(location.search),args=q.get('args');
+ createUnityInstance(canvas,{arguments:args?args.split(' '):[],dataUrl:'Build/{{{ DATA_FILENAME }}}',frameworkUrl:'Build/{{{ FRAMEWORK_FILENAME }}}',
+#if USE_WASM
+ codeUrl:'Build/{{{ CODE_FILENAME }}}',
+#endif
+ streamingAssetsUrl:'StreamingAssets',companyName:{{{ JSON.stringify(COMPANY_NAME) }}},productName:{{{ JSON.stringify(PRODUCT_NAME) }}},productVersion:{{{ JSON.stringify(PRODUCT_VERSION) }}},devicePixelRatio:Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?1.6:2),showBanner:(m,t)=>{if(t==='error')fail(m);else console.warn(m)}},p=>{$('bar').style.width=p*100+'%';$('leaf').style.transform=`rotateY(${-p*82}deg)`})
+ .then(u=>{window.game=u;clearInterval(timer);$('load').classList.add('gone');setTimeout(()=>$('load').remove(),900);canvas.focus()}).catch(e=>fail(String(e).slice(0,300)))};document.body.append(s)}
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+</script>
+</body>
+</html>

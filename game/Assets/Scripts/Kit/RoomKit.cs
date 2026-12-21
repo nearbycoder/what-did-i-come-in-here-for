@@ -20,6 +20,11 @@ namespace Wdi
             g.name = model; var n = new GameObject(model); n.transform.SetParent(parent ? parent : transform, false); n.transform.localPosition = p; n.transform.localEulerAngles = new Vector3(0, yaw, 0); n.transform.localScale = Vector3.one * k; g.transform.SetParent(n.transform, false); return n;
         }
         public GameObject Prop(string model, float x, float y, float z, float yaw = 0, float k = 1, Transform parent = null) => Prop(model, new Vector3(x, y, z), yaw, k, parent);
+        /// A model scaled and centred to stand in a given space, base at the node's origin.
+        public GameObject Fitted(string model, string name, float w, float h, Transform parent, float yaw = 0)
+        {
+            var n = Kit.Node(parent ? parent : transform, Vector3.zero, name); var g = Prop(model, Vector3.zero, yaw, 1, n.transform); var b = Hot.Fit(n); float k = Mathf.Min(w / Mathf.Max(b.size.x, b.size.z), h / b.size.y); var c = b.center; float bot = c.y - b.size.y / 2; DestroyImmediate(b); g.transform.localScale = Vector3.one * k; g.transform.localPosition = new Vector3(-c.x * k, -bot * k, -c.z * k); return n;
+        }
         /// Named part inside an Angelo model.
         public static Transform Part(GameObject g, string name) { foreach (var t in g.GetComponentsInChildren<Transform>(true)) if (t.name == name) return t; Debug.LogError($"{g.name} has no part {name}"); return g.transform; }
         public GameObject Solid(GameObject g, float shrink = 0) { var c = Hot.Fit(g); c.isTrigger = false; c.size = Vector3.Max(Vector3.one * .01f, c.size - Vector3.one * shrink); var h = new GameObject("solid"); h.transform.SetParent(g.transform, false); var d = h.AddComponent<BoxCollider>(); d.center = c.center; d.size = c.size; DestroyImmediate(c); h.layer = 7; return g; }

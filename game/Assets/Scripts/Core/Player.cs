@@ -22,7 +22,7 @@ namespace Wdi
         public void Init()
         {
             cc = gameObject.AddComponent<CharacterController>(); cc.radius = .24f; cc.height = 1.7f; cc.center = new Vector3(0, .87f, 0); cc.stepOffset = .25f; cc.skinWidth = .03f;
-            EnhancedTouchSupport.Enable(); IsTouch = Application.isMobilePlatform;
+            EnhancedTouchSupport.Enable(); IsTouch = Application.isMobilePlatform || Bot.Touch;
         }
         public void Teleport(Vector3 p, float y) { cc.enabled = false; transform.position = p; cc.enabled = true; yaw = y; pitch = 4; Station = null; blend = 1; SetHover(null); }
         public void Look(float y, float p) { yaw = y; pitch = p; }

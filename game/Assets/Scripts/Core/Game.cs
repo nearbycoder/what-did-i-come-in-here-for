@@ -25,7 +25,7 @@ namespace Wdi
             var p = new GameObject("Player"); Player = p.AddComponent<Player>(); Player.Cam = Cam; Player.Init(); p.layer = 9;
             Portrait = new GameObject("Portrait").AddComponent<Portrait>(); Portrait.Init();
             Hud = gameObject.AddComponent<Hud>(); Hud.Init();
-            if (Bot.Active) gameObject.AddComponent<Bot>(); else Title();
+            if (Bot.Active) gameObject.AddComponent<Bot>(); else Title(); if (Bot.UiDir != null) StartCoroutine(Hud.Demo(Bot.UiDir));
         }
 
         public void ApplyQuality() { int q = Save.D.quality; int n = QualitySettings.names.Length; QualitySettings.SetQualityLevel(q == 0 ? 0 : n - 1, true); QualitySettings.vSyncCount = Application.platform == RuntimePlatform.WebGLPlayer || Application.isMobilePlatform ? 0 : 1; if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset a && Application.isMobilePlatform) a.renderScale = q == 0 ? .85f : 1f; }

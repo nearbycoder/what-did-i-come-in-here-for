@@ -27,6 +27,7 @@ namespace Wdi
             var g = Kit.Node(transform, new Vector3(-.5f, .5f, -.8f), "key"); key = g.AddComponent<Light>(); key.type = LightType.Point; key.range = 4; key.intensity = 1.6f; key.color = Mats.C(0xfff0d8); var f = Kit.Node(transform, new Vector3(.7f, -.1f, -.5f), "fill").AddComponent<Light>(); f.type = LightType.Point; f.range = 4; f.intensity = .7f; f.color = Mats.C(0xa8c8ff);
             Show("handel");
         }
+        public void Shoot() => cam.Render();
         Camera Cam(string n, RenderTexture rt) { var c = Kit.Node(transform, Vector3.zero, n).AddComponent<Camera>(); c.cullingMask = 1 << L; c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = new Color(0, 0, 0, 0); c.targetTexture = rt; c.nearClipPlane = .01f; c.farClipPlane = 5; c.allowHDR = false; return c; }
         static void SetLayer(GameObject g) { foreach (var t in g.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = L; }
         public void Show(string who)

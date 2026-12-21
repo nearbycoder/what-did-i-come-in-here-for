@@ -13,10 +13,10 @@ namespace Wdi
     ///   -shots <dir> [-room 3] [-solve n]   photograph rooms and every station
     public class Bot : MonoBehaviour
     {
-        public static bool Active, Fast; static string shots; static int only = 0, seeds = 4, firstSeed = 0; static readonly List<string> errors = new List<string>(); public static readonly List<string> Lines = new List<string>(); static bool cur; static string ctx = ""; static bool ui; static bool video;
+        public static bool Active, Fast, Touch; static string shots; static int only = 0, seeds = 4, firstSeed = 0; static readonly List<string> errors = new List<string>(); public static readonly List<string> Lines = new List<string>(); static bool cur; static string ctx = ""; public static string UiDir; public static Vector2Int Size = new Vector2Int(1600, 900);
         public static void ReadArgs()
         {
-            var a = Environment.GetCommandLineArgs(); for (int i = 0; i < a.Length; i++) { string n = i + 1 < a.Length ? a[i + 1] : ""; if (a[i] == "-bot") Active = Fast = true; if (a[i] == "-shots") { Active = Fast = true; shots = n; } if (a[i] == "-room") only = int.Parse(n); if (a[i] == "-seeds") seeds = int.Parse(n); if (a[i] == "-seed") firstSeed = int.Parse(n); }
+            var a = Environment.GetCommandLineArgs(); for (int i = 0; i < a.Length; i++) { string n = i + 1 < a.Length ? a[i + 1] : ""; if (a[i] == "-bot") Active = Fast = true; if (a[i] == "-shots") { Active = Fast = true; shots = n; } if (a[i] == "-touch") Touch = true; if (a[i] == "-size") { var q = n.Split('x'); Size = new Vector2Int(int.Parse(q[0]), int.Parse(q[1])); } if (a[i] == "-ui") { UiDir = n; Save.Mute = true; } if (a[i] == "-room") only = int.Parse(n); if (a[i] == "-seeds") seeds = int.Parse(n); if (a[i] == "-seed") firstSeed = int.Parse(n); }
             if (Active) Application.logMessageReceived += (m, s, t) => { if (t == LogType.Error || t == LogType.Exception || t == LogType.Assert) { errors.Add($"{ctx}: {m} {s.Split('\n').FirstOrDefault(x => x.Contains("Wdi"))}"); } };
         }
         public static void Heard(string w, string t) => Lines.Add(w + ": " + t);
@@ -90,6 +90,7 @@ namespace Wdi
                 var room = Game.I.Room; for (int i = 0; i < 6; i++) yield return null; Game.I.Player.enabled = false; var cam = Game.I.Cam.transform; Game.I.Cam.fieldOfView = 66; cam.SetPositionAndRotation(room.Spawn + Vector3.up * 1.58f, Quaternion.Euler(6, room.SpawnYaw, 0)); yield return null; Snap($"r{r:00}_a_spawn"); var c = room.Size * .5f - Vector2.one * .45f; int k = 0;
                 foreach (var (x, z) in new[] { (-c.x, -c.y), (c.x, -c.y), (c.x, c.y), (-c.x, c.y) }) { cam.position = new Vector3(x, 1.75f, z); cam.rotation = Quaternion.LookRotation(new Vector3(-x * .8f, 1.05f, -z * .8f) - cam.position); yield return null; Snap($"r{r:00}_b_corner{k++}"); }
                 k = 0; foreach (var s in room.GetComponentsInChildren<Station>()) { s.enter?.Invoke(); s.Pose(16 / 9f, s.fov, out var p, out var q); cam.SetPositionAndRotation(p, q); Game.I.Cam.fieldOfView = s.fov; yield return null; yield return null; Snap($"r{r:00}_c_{k++:00}_{new string(s.title.Where(char.IsLetterOrDigit).ToArray())}"); s.exit?.Invoke(); }
+                if (room is Home h) { h.Parlour(); Game.I.Player.enabled = false; Game.I.Cam.fieldOfView = 58; cam.SetPositionAndRotation(new Vector3(30, 1.58f, -1.0f), Quaternion.Euler(8, 0, 0)); yield return null; yield return null; Snap("r11_d_parlour"); }
                 Game.I.Player.enabled = true;
             }
             if (only == 0) { Game.I.Title(); for (int i = 0; i < 20; i++) yield return null; Snap("r00_title"); }
