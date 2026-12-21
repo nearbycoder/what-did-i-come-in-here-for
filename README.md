@@ -36,6 +36,7 @@ tools/ui.sh out              # photograph every menu and HUD state
 tools/guide.sh               # regenerate the cheat sheet from the game's own answers
 tools/release.sh             # every platform, zipped, with checksums
 python3 tools/site.py        # assemble the website into dist/site
+tools/publish.sh             # ...and put it on GitHub Pages
 ```
 
 ## How it's put together

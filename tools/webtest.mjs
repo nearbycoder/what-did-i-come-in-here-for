@@ -11,7 +11,7 @@ s.onmessage=e=>{const d=JSON.parse(e.data);if(d.id){pend[d.id]?.(d.result||d.err
 const send=(method,params={})=>new Promise(r=>{pend[++id]=r;s.send(JSON.stringify({id,method,params,sessionId:sess}))}),wait=t=>new Promise(r=>setTimeout(r,t));
 const {targetId}=await send('Target.createTarget',{url:'about:blank'});sess=(await send('Target.attachToTarget',{targetId,flatten:true})).sessionId;await send('Page.enable');await send('Runtime.enable');await send('Emulation.setDeviceMetricsOverride',{width:W,height:H,deviceScaleFactor:dpr,mobile});if(mobile){await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:5});await send('Emulation.setUserAgentOverride',{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1'})}
 const mouse=(type,x,y,b='left')=>send('Input.dispatchMouseEvent',{type,x,y,button:b,buttons:type==='mouseReleased'?0:1,clickCount:1}),touch=(type,x,y)=>send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
-await send('Page.navigate',{url:base+url});
+await send('Page.navigate',{url:/^https?:/.test(url)?url:base+url});
 for(const st of steps){const k=st.split(':')[0],v=st.slice(k.length+1),n=v.split(',').map(Number);
  if(k==='wait')await wait(+v);else if(k==='shot'){const r=await send('Page.captureScreenshot',{format:'jpeg',quality:88});fs.writeFileSync(`${out}${v}.jpg`,Buffer.from(r.data,'base64'))}
  else if(k==='full'){const {cssContentSize:c}=await send('Page.getLayoutMetrics');const r=await send('Page.captureScreenshot',{format:'jpeg',quality:86,captureBeyondViewport:true,clip:{x:0,y:0,width:c.width,height:c.height,scale:1}});fs.writeFileSync(`${out}${v}.jpg`,Buffer.from(r.data,'base64'))}
