@@ -63,7 +63,7 @@ for i, r in enumerate(D['rooms']):
     def cell(n, p):
         im = shot(i + 1, PIC[i].get(p['id'], '-'), p['id'] not in ('fridge', 'bones', 'locker'), 620)
         if p['id'] == 'drawer': im = uri(Image.open(f'{SH}/r01_a_spawn.jpg').crop((280, 480, 616, 669)), 620)
-        if p['id'] == 'spindle_fit': hh = Image.open(f'{R}/art/press/handel_front.png'); bg = Image.new('RGB', (1024, 576), (166, 217, 192)); bg.paste(hh.resize((620, 620)), (202, -22), hh.resize((620, 620))); im = uri(bg, 620)
+        if p['id'] in ('spindle_fit', 'vintage'): hh = Image.open(f'{R}/art/press/{"handel_front" if i == 0 else "cast_concierge"}.png'); bg = Image.new('RGB', (1024, 576), (166, 217, 192) if i == 0 else (240, 160, 96)); bg.paste(hh.resize((620, 620)), (202, -22), hh.resize((620, 620))); im = uri(bg, 620)
         ans = esc(p['answer']); sq = '■' in ans
         if sq: head, grid = ans.split(': ', 1) if ': ' in ans else ('', ans); rows = [x.strip(' .') for x in grid.split('/')]; ans = f'{head}:<span class="px">' + ''.join('<i>' + ''.join(f'<u class="{"k" if c == "■" else ""}"></u>' for c in x if c in '■□') + '</i>' for x in rows) + '</span>'
         cs = re.findall('[●○]', ans.split(':', 1)[-1])
