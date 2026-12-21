@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: DisplayUI
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.TextCore.Text.FontAsset
   m_Version: 1.2.0
-  m_Material: {fileID: 8459663496726505843}
+  m_Material: {fileID: 4591094180948543127}
   m_SourceFontFileGUID: ec52dc3f99f684d66859631d013be1b5
   m_ShowObsoleteProperties: 0
   m_fontAssetCreationEditorSettings:
@@ -64,7 +64,7 @@ MonoBehaviour:
   m_GlyphTable: []
   m_CharacterTable: []
   m_AtlasTextures:
-  - {fileID: 4430181688286389524}
+  - {fileID: 3356966630140667840}
   m_AtlasTextureIndex: 0
   m_IsMultiAtlasTexturesEnabled: 1
   m_GetFontFeatures: 1
@@ -116,7 +116,7 @@ MonoBehaviour:
   m_BoldStyleSpacing: 7
   m_ItalicStyleSlant: 35
   m_TabMultiple: 10
---- !u!28 &4430181688286389524
+--- !u!28 &3356966630140667840
 Texture2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -162,7 +162,7 @@ Texture2D:
     offset: 0
     size: 0
     path: 
---- !u!21 &8459663496726505843
+--- !u!21 &4591094180948543127
 Material:
   serializedVersion: 8
   m_ObjectHideFlags: 0
@@ -186,7 +186,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _MainTex:
-        m_Texture: {fileID: 4430181688286389524}
+        m_Texture: {fileID: 3356966630140667840}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []

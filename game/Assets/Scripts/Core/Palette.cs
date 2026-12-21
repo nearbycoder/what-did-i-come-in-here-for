@@ -45,7 +45,7 @@ namespace Wdi
             M("pink", 0xf49ab8, .5f); M("magenta", 0xd23f86, .55f); M("brown", 0x7b5234, .4f); M("tan", 0xcda778, .4f); M("skin", 0xf0c3a0, .4f); M("bone", 0xe9ddc0, .38f, 0, "plaster", 2, .8f, .6f);
             M("enamel_mint", 0x9fdcc4, .85f); M("enamel_cream", 0xf7ecd2, .85f); M("enamel_red", 0xcf2f2a, .85f); M("enamel_teal", 0x1d7f86, .8f); M("enamel_white", 0xfaf8f3, .88f); M("bakelite", 0x2b1a16, .82f);
             // soft and organic
-            M("fabric_red", 0x9e2b32, .1f, 0, "fabric", 5, .7f); M("fabric_green", 0x3c6b4c, .1f, 0, "fabric", 5, .7f); M("fabric_blue", 0x36538a, .1f, 0, "fabric", 5, .7f); M("fabric_cream", 0xeadcc0, .1f, 0, "fabric", 5, .7f);
+            M("fabric_red", 0x9e2b32, .1f, 0, "fabric", 5, .7f); M("fabric_green", 0x3c6b4c, .1f, 0, "fabric", 5, .7f); M("fabric_blue", 0x36538a, .1f, 0, "fabric", 5, .7f); M("fabric_yellow", 0xe8b730, .1f, 0, "fabric", 5, .7f); M("chalkboard", 0x24423a, .1f); M("fabric_cream", 0xeadcc0, .1f, 0, "fabric", 5, .7f);
             M("fabric_lilac", 0xb99bd6, .1f, 0, "fabric", 5, .7f); M("fabric_orange", 0xd9702c, .1f, 0, "fabric", 5, .7f); M("fabric_brown", 0x6d4630, .1f, 0, "fabric", 5, .7f); M("fabric_white", 0xf5f2ec, .1f, 0, "fabric", 5, .6f);
             M("velvet", 0x6e1230, .25f, 0, "fabric", 6, .4f, 1, .6f); M("velvet_purple", 0x43246e, .25f, 0, "fabric", 6, .4f, 1, .6f);
             M("leather", 0x6b3a22, .5f, 0, "leather", 7, .28f); M("leather_green", 0x25503c, .5f, 0, "leather", 7, .28f); M("leather_blue", 0x2c4468, .5f, 0, "leather", 7, .28f); M("leather_red", 0x86262a, .5f, 0, "leather", 7, .28f);
@@ -57,8 +57,8 @@ namespace Wdi
             M("wall_grey", 0x7a7d84, .06f, 0, "plaster", 1, .5f); M("wall_black", 0x2b2730, .2f, 0, "plaster", 1); M("wall_yellow", 0xf5cf62, .08f, 0, "plaster", 1, .5f); M("wall_blue", 0x7db4d8, .08f, 0, "plaster", 1, .5f);
             M("wall_rust", 0xb6592f, .08f, 0, "plaster", 1, .5f); M("lino", 0xb8b39a, .55f, 0, "terrazzo", 1, .1f, .25f); M("ceiling", 0xf3efe4, .02f, 0, "plaster", 1, .35f); M("ceiling_dark", 0x2c2529, .1f, 0, "plaster", 1);
             M("brick", 0x9d5a44, .12f, 0, "brick", .7f, 1.4f); M("brick_white", 0xdad5cb, .15f, 0, "brick", .7f, 1.4f); M("stone", 0x7c7a80, .2f, 0, "stone", .6f, 1.5f); M("stone_dark", 0x4a4753, .25f, 0, "stone", .6f, 1.5f); M("concrete", 0x9a9890, .2f, 0, "concrete", .6f, .8f);
-            M("tile_white", 0xf2f1ec, .75f, 0, "tile", 1.5f, 1); M("tile_mint", 0xb5dcca, .75f, 0, "tile", 1.5f, 1); M("tile_dark", 0x30343c, .7f, 0, "tile", 1.2f, 1);
-            M("ice", 0xa9dcf2, .9f, .05f, "ice", .5f, .8f, 1, .5f); M("ice_deep", 0x5aa9d6, .9f, .05f, "ice", .5f, .8f, 1, .5f); M("snow", 0xf2f8ff, .35f, 0, "snow", 1, 1, 1, .4f); M("ice_wall", 0xbfe3f2, .7f, 0, "ice", .4f, 1, 1, .4f);
+            M("tile_white", 0xf2f1ec, .75f, 0, "tile", 1.5f, 1); M("tile_mint", 0xb5dcca, .75f, 0, "tile", 1.5f, 1); M("tile_ice", 0xd3ecf7, .85f, 0, "tile", 1.2f, 1); M("tile_dark", 0x30343c, .7f, 0, "tile", 1.2f, 1);
+            M("ice", 0xa9dcf2, .9f, .05f, "ice", .5f, .8f, 1, .5f); M("ice_deep", 0x5aa9d6, .9f, .05f, "ice", .5f, .8f, 1, .5f); M("snow", 0xf2f8ff, .35f, 0, "snow", 1, 1, 1, .4f); M("ice_wall", 0xd2eef9, .7f, 0, "ice", .4f, 1, 1, .4f);
             M("carpet_green", 0x40604a, .05f, 0, "carpet", 2, 1); M("carpet_red", 0x7c1f2b, .05f, 0, "carpet", 2, 1); M("carpet_grey", 0x6a6c70, .05f, 0, "carpet", 2, 1); M("carpet_blue", 0x2f4a72, .05f, 0, "carpet", 2, 1);
             P("checker_floor", 0xf3ead4, 0x3d8f86, "checker", .5f, .7f); P("checker_bw", 0xeeeae0, 0x26242a, "checker", .5f, .7f); P("wp_kitchen", 0xfbe9bd, 0xf2c66d, "dots", 1.1f); P("wp_gingham", 0xfdf3df, 0xe06a55, "gingham", 1.2f);
             P("wp_damask", 0x4a2a5c, 0x2d1740, "damask", .55f, .3f); P("wp_stripes", 0x6d2230, 0x57151f, "stripes", .8f, .25f); P("wp_70s", 0xf0a040, 0xa8431d, "seventies", .5f); P("carpet_70s", 0x8c3b1a, 0xe39a3a, "zigzag", .5f, .05f);

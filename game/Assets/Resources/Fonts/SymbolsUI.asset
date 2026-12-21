@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!28 &-8611317953151948708
+--- !u!28 &-1946186358905932225
 Texture2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -59,7 +59,7 @@ MonoBehaviour:
   m_Name: SymbolsUI
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.TextCore.Text.FontAsset
   m_Version: 1.2.0
-  m_Material: {fileID: 4980796971316505597}
+  m_Material: {fileID: 4859438976815071250}
   m_SourceFontFileGUID: a7e15656f0cff44718bf7f06ce95c5ac
   m_ShowObsoleteProperties: 0
   m_fontAssetCreationEditorSettings:
@@ -110,7 +110,7 @@ MonoBehaviour:
   m_GlyphTable: []
   m_CharacterTable: []
   m_AtlasTextures:
-  - {fileID: -8611317953151948708}
+  - {fileID: -1946186358905932225}
   m_AtlasTextureIndex: 0
   m_IsMultiAtlasTexturesEnabled: 1
   m_GetFontFeatures: 1
@@ -161,7 +161,7 @@ MonoBehaviour:
   m_BoldStyleSpacing: 7
   m_ItalicStyleSlant: 35
   m_TabMultiple: 10
---- !u!21 &4980796971316505597
+--- !u!21 &4859438976815071250
 Material:
   serializedVersion: 8
   m_ObjectHideFlags: 0
@@ -185,7 +185,7 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _MainTex:
-        m_Texture: {fileID: -8611317953151948708}
+        m_Texture: {fileID: -1946186358905932225}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []

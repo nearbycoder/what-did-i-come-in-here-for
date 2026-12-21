@@ -81,7 +81,7 @@ namespace Wdi.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        const string Chars = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~°½×÷—–‘’“”…é£•";
+        const string Chars = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~°½×÷—–‘’“”…éàâÉÀ−£•";
 
         static void Fonts()
         {

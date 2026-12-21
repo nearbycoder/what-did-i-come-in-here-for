@@ -11,7 +11,7 @@ namespace Wdi
         {
             ["handel"] = S("Handel", "handel", "brass", 1f, 0xf2b84b), ["placed"] = S("Ms. Placed", "placed", "reed", 1.15f, 0xcfa6ec), ["you"] = S("You", null, "reed", .9f, 0xf4f0e6),
             ["captain"] = S("Captain Gill", "goldfish_face", "bubble", 1.2f, 0xf28a34), ["tibia"] = S("Great-Aunt Tibia", "skull", "bone", 1.25f, 0xe9ddc0), ["humphrey"] = S("Uncle Humerus", "skull", "bone", .75f, 0xe9ddc0), ["patella"] = S("Cousin Patella", "skull", "bone", 1.0f, 0xe9ddc0),
-            ["penguin"] = S("Dr. Pengelly", "penguin_face", "squeak", 1f, 0x8fd8f5), ["phone"] = S("The Phone System", "phone_face", "reed", 1.35f, 0x9db08a), ["nana"] = S("Nana", "nana_face", "reed", .95f, 0xf49ab8), ["jack"] = S("Jack (in the box)", "jack_face", "squeak", 1.2f, 0xe0453a), ["conductor"] = S("Tannoy", "tannoy_face", "brass", .8f, 0xb5483a),
+            ["penguin"] = S("Dr. Pengelly", "penguin_face", "squeak", 1f, 0x8fd8f5), ["phone"] = S("The Phone System", "phone_face", "reed", 1.35f, 0x9db08a), ["nana"] = S("Nana", "nana_face", "reed", .95f, 0xf49ab8), ["jack"] = S("Jack (in the box)", "jack_face", "squeak", 1.2f, 0xe0453a), ["concierge"] = S("The Concierge", "bell_desk", "reed", .7f, 0xf08a3c), ["conductor"] = S("Tannoy", "tannoy_face", "brass", .8f, 0xb5483a),
         };
     }
 
