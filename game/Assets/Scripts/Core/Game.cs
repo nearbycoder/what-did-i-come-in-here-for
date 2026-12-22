@@ -36,6 +36,13 @@ namespace Wdi
             Get<Tonemapping>().mode.Override(TonemappingMode.Neutral); var ca = Get<ColorAdjustments>(); ca.postExposure.Override(exposure); ca.contrast.Override(contrast); ca.saturation.Override(sat); ca.colorFilter.Override(Mats.C(filter)); var sh = Get<ShadowsVolumeOverride>(); sh.maxShadowDistance.Override(24); sh.cascadeCount.Override(1); var b = Get<Bloom>(); b.intensity.Override(bloom); b.threshold.Override(1.05f); b.scatter.Override(.62f); var vg = Get<Vignette>(); vg.intensity.Override(vignette); vg.smoothness.Override(.5f); Get<WhiteBalance>().temperature.Override(temp); var fg = Get<FilmGrain>(); fg.intensity.Override(grain); fg.type.Override(FilmGrainLookup.Medium2);
         }
 
+        /// The fill light: sky above, sides, ground below. Worked out by hand because SphericalHarmonicsL2.AddAmbientLight gives answers pi times apart before and after the first frame is drawn, so a room came out darker on the first visit than on the second.
+        public static void Fill(Color sky, Color side, Color ground, float k = 1.6f)
+        {
+            sky = sky.linear; side = side.linear; ground = ground.linear; var sh = new SphericalHarmonicsL2(); for (int c = 0; c < 3; c++) { sh[c, 0] = (sky[c] + ground[c] + side[c] * 2) * .25f * k; sh[c, 1] = (sky[c] - ground[c]) * .5f * k; }
+            RenderSettings.ambientMode = AmbientMode.Custom; RenderSettings.ambientProbe = sh; RenderSettings.ambientSkyColor = sky.gamma; RenderSettings.ambientEquatorColor = side.gamma; RenderSettings.ambientGroundColor = ground.gamma;
+        }
+
         // ---- flow
         void Clear() { if (Room) { Room.gameObject.SetActive(false); Destroy(Room.gameObject); Room = null; } if (titleSet) { titleSet.SetActive(false); Destroy(titleSet); } Hud.ClearTalk(); }
 

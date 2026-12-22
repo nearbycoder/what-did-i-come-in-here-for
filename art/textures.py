@@ -58,7 +58,9 @@ pat('gingham',((((xx*12)%1)<.5)*.5+(((yy*12)%1)<.5)*.5))
 cx=(xx*6)%1;row=(yy*6).astype(int);cx=(xx*6+.5*(row%2))%1; pat('dots',smooth(.2,.23,np.hypot(cx-.5,(yy*6)%1-.5)))
 # 70s circles
 u=(xx*3)%1-.5; vv=(yy*3)%1-.5; d=np.maximum(np.abs(u),np.abs(vv)*1.); rr=np.hypot(u,vv); q=np.hypot(np.abs(u)-.5,np.abs(vv)-.5)
-pat('seventies',np.where(rr<.47,(np.sin(rr*2*np.pi*4.6)>-.1)*1.,(q>.14)*.75+.0))
+# drawn at four times the size and shrunk: hard rings go jagged up close
+def big(s): M=N*s; Y,X=np.mgrid[0:M,0:M]/M; u=(X*3)%1-.5; v=(Y*3)%1-.5; r=np.hypot(u,v); q=np.hypot(np.abs(u)-.5,np.abs(v)-.5); m=np.where(r<.47,(np.sin(r*2*np.pi*4.6)>-.1)*1.,(q>.14)*.75); return m
+N=1024; m70=big(4).reshape(N,4,N,4).mean((1,3)); pat('seventies',m70); N=512
 # damask: mirrored blobs
 u=np.abs(((xx*3)%1)-.5)*2; vv=(yy*2)%1; row=((xx*3).astype(int))%2; 
 def bl(cx,cy,rx,ry,p=2): return (np.abs((u-cx)/rx)**p+np.abs((vv-cy)/ry)**p)<1

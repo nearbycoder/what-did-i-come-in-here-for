@@ -13,10 +13,10 @@ namespace Wdi
     ///   -shots <dir> [-room 3] [-solve n]   photograph rooms and every station
     public class Bot : MonoBehaviour
     {
-        public static bool Active, Fast, Touch, PressKit; static string shots, guide; static int only = 0, seeds = 4, firstSeed = 0; static readonly List<string> errors = new List<string>(); public static readonly List<string> Lines = new List<string>(); static bool cur, voices; static string ctx = ""; public static string UiDir; public static float Notch; public static Vector2Int Size = new Vector2Int(1600, 900);
+        public static bool Auditing, Active, Fast, Touch, PressKit; static string shots, guide; static int only = 0, seeds = 4, firstSeed = 0; static readonly List<string> errors = new List<string>(); public static readonly List<string> Lines = new List<string>(); static bool cur, voices; static string ctx = ""; public static string UiDir; public static float Notch; public static Vector2Int Size = new Vector2Int(1600, 900);
         public static void ReadArgs()
         {
-            var a = Environment.GetCommandLineArgs().Concat((Environment.GetEnvironmentVariable("WDI_ARGS") ?? "").Split(' ')).ToArray(); for (int i = 0; i < a.Length; i++) { string n = i + 1 < a.Length ? a[i + 1] : ""; if (a[i] == "-bot") Active = Fast = true; if (a[i] == "-voices") Active = Fast = voices = true; if (a[i] == "-shots") { Active = Fast = true; shots = n; } if (a[i] == "-guide") { Active = Fast = true; guide = n; } if (a[i] == "-notch") Notch = .07f; if (a[i] == "-touch") Touch = true; if (a[i] == "-press") PressKit = true; if (a[i] == "-size") { var q = n.Split('x'); Size = new Vector2Int(int.Parse(q[0]), int.Parse(q[1])); } if (a[i] == "-ui") { UiDir = n; Save.Mute = true; } if (a[i] == "-room") only = int.Parse(n); if (a[i] == "-seeds") seeds = int.Parse(n); if (a[i] == "-seed") firstSeed = int.Parse(n); }
+            var a = Environment.GetCommandLineArgs().Concat((Environment.GetEnvironmentVariable("WDI_ARGS") ?? "").Split(' ')).ToArray(); for (int i = 0; i < a.Length; i++) { string n = i + 1 < a.Length ? a[i + 1] : ""; if (a[i] == "-bot") Active = Fast = true; if (a[i] == "-audit") Active = Fast = Auditing = true; if (a[i] == "-voices") Active = Fast = voices = true; if (a[i] == "-shots") { Active = Fast = true; shots = n; } if (a[i] == "-guide") { Active = Fast = true; guide = n; } if (a[i] == "-notch") Notch = .07f; if (a[i] == "-touch") Touch = true; if (a[i] == "-press") PressKit = true; if (a[i] == "-size") { var q = n.Split('x'); Size = new Vector2Int(int.Parse(q[0]), int.Parse(q[1])); } if (a[i] == "-ui") { UiDir = n; Save.Mute = true; } if (a[i] == "-room") only = int.Parse(n); if (a[i] == "-seeds") seeds = int.Parse(n); if (a[i] == "-seed") firstSeed = int.Parse(n); }
             if (Active) Application.logMessageReceived += (m, s, t) => { if (t == LogType.Error || t == LogType.Exception || t == LogType.Assert) { errors.Add($"{ctx}: {m} {s.Split('\n').FirstOrDefault(x => x.Contains("Wdi"))}"); } };
         }
         public static void Heard(string w, string t, string spoken = null) { Lines.Add(w + ": " + t); if (Voice.Find(w, t, spoken) == null && t.Any(char.IsLetter) && Unvoiced.Add(w + ": " + t)) Console.WriteLine($"UNVOICED {w}\t{t.Replace("\n", " ")}\t{spoken}"); }
@@ -24,7 +24,7 @@ namespace Wdi
         void Err(string s) { errors.Add(ctx + ": " + s); Out("   ! " + s); }
         static void Out(string s) { Debug.Log("[bot] " + s); }
 
-        IEnumerator Start() { yield return null; if (voices) { ctx = "voices"; yield return Voice.Check(Err); } else if (guide != null) yield return Guide(); else if (shots != null) yield return Shots(); else yield return All(); foreach (var e in errors.Distinct()) Console.WriteLine("BOTERR " + e); Console.WriteLine($"BOTDONE errors={errors.Distinct().Count()}"); Application.Quit(errors.Count > 0 ? 1 : 0); }
+        IEnumerator Start() { yield return null; if (voices) { ctx = "voices"; yield return Voice.Check(Err); } else if (Auditing) yield return AuditAll(); else if (guide != null) yield return Guide(); else if (shots != null) yield return Shots(); else yield return All(); foreach (var e in errors.Distinct()) Console.WriteLine("BOTERR " + e); Console.WriteLine($"BOTDONE errors={errors.Distinct().Count()}"); Application.Quit(errors.Count > 0 ? 1 : 0); }
 
         IEnumerator All()
         {
@@ -108,13 +108,21 @@ namespace Wdi
             }
             File.WriteAllText($"{guide}/guide.json", JsonUtility.ToJson(all, true));
         }
+        IEnumerator AuditAll()
+        {
+            for (int r = 1; r <= 11; r++)
+            {
+                if (only > 0 && r != only) continue; ctx = "audit " + r; if (r == 11) Game.I.Ending(); else Game.I.Load(r - 1, firstSeed, null); for (int i = 0; i < 6; i++) yield return null; var first = Audit.Run(Game.I.Room, Game.I.Room.Props); foreach (var l in first) Console.WriteLine($"AUDIT r{r:00} start  {l}"); if (r == 11) continue;
+                Flood(Game.I.Room); foreach (var sk in Game.I.Room.GetComponentsInChildren<Hot>()) if (sk.name == "sock" && !Reach(sk)) Console.WriteLine($"AUDIT r{r:00} start  UNREACHABLE sock at {sk.transform.position}"); yield return Run(Game.I.Room.Solution(this), 40); for (int i = 0; i < 20; i++) yield return null; foreach (var l in Audit.Run(Game.I.Room, Game.I.Room.Props).Except(first)) Console.WriteLine($"AUDIT r{r:00} solved {l}");
+            }
+        }
         IEnumerator Shots()
         {
             Directory.CreateDirectory(shots); var rt = new RenderTexture(1600, 900, 24) { antiAliasing = 4 }; Game.I.Cam.targetTexture = rt; Fast = false; int solve = Array.IndexOf(Environment.GetCommandLineArgs(), "-solve") >= 0 ? 1 : 0;
             void Snap(string n) { Game.I.Cam.Render(); RenderTexture.active = rt; var t = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); t.Apply(); File.WriteAllBytes($"{shots}/{n}.jpg", t.EncodeToJPG(88)); Destroy(t); }
             IEnumerator Room(int r)
             {
-                var room = Game.I.Room; for (int i = 0; i < 6; i++) yield return null; Game.I.Player.enabled = false; var cam = Game.I.Cam.transform; Game.I.Cam.fieldOfView = 66; cam.SetPositionAndRotation(room.Spawn + Vector3.up * 1.58f, Quaternion.Euler(6, room.SpawnYaw, 0)); yield return null; Snap($"r{r:00}_a_spawn"); var c = room.Size * .5f - Vector2.one * .45f; int k = 0;
+                var room = Game.I.Room; for (int i = 0; i < 6; i++) yield return null; Game.I.Player.enabled = false; var cam = Game.I.Cam.transform; Game.I.Cam.fieldOfView = 66; cam.SetPositionAndRotation(room.Spawn + Vector3.up * 1.58f, Quaternion.Euler(6, room.SpawnYaw, 0)); yield return null; Snap($"r{r:00}_a_hover"); foreach (var lit in room.GetComponentsInChildren<Hot>(true)) lit.Glow(false); Snap($"r{r:00}_a_spawn"); var c = room.Size * .5f - Vector2.one * .45f; int k = 0;
                 foreach (var (x, z) in new[] { (-c.x, -c.y), (c.x, -c.y), (c.x, c.y), (-c.x, c.y) }) { cam.position = new Vector3(x, 1.75f, z); cam.rotation = Quaternion.LookRotation(new Vector3(-x * .8f, 1.05f, -z * .8f) - cam.position); yield return null; Snap($"r{r:00}_b_corner{k++}"); }
                 k = 0; foreach (var s in room.GetComponentsInChildren<Station>()) { s.enter?.Invoke(); s.Pose(16 / 9f, s.fov, out var p, out var q); cam.SetPositionAndRotation(p, q); Game.I.Cam.fieldOfView = s.fov; yield return null; yield return null; Snap($"r{r:00}_c_{k++:00}_{new string(s.title.Where(char.IsLetterOrDigit).ToArray())}"); s.exit?.Invoke(); }
                 if (room is Home h) { h.Parlour(); Game.I.Player.enabled = false; Game.I.Cam.fieldOfView = 58; cam.SetPositionAndRotation(new Vector3(30, 1.58f, -1.0f), Quaternion.Euler(8, 0, 0)); yield return null; yield return null; Snap("r11_d_parlour"); }

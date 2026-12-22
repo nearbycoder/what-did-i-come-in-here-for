@@ -30,6 +30,7 @@ namespace Wdi
         public static TextMeshPro Text(Transform p, Vector3 lp, string s, float size, Color c, string font = Body, float width = 2, TextAlignmentOptions al = TextAlignmentOptions.Center, float height = 0)
         {
             var g = Node(p, lp, "text"); var t = g.AddComponent<TextMeshPro>(); t.font = Font(font); t.fontSize = size * 14f; t.color = c; t.alignment = al; t.rectTransform.sizeDelta = new Vector2(width, height > 0 ? height : size * 3); t.textWrappingMode = height > 0 ? TextWrappingModes.Normal : TextWrappingModes.NoWrap; t.overflowMode = TextOverflowModes.Overflow; t.richText = true; t.text = s;
+            if (height <= 0 && al == TextAlignmentOptions.Center) { t.rectTransform.sizeDelta = new Vector2(width, size * 40); t.fontSizeMax = size * 14f; t.fontSizeMin = size * 4f; t.enableAutoSizing = true; } // one line never spills off its button, note or screen
             t.renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; return t;
         }
         public static readonly Color Ink = Mats.C(0x2a2320), Pale = Mats.C(0xfff4dc);
@@ -51,7 +52,7 @@ namespace Wdi
         public static Btn Btn(Transform p, Vector3 lp, Vector2 size, string label, string mat, Action click, Color? ink = null, float depth = .025f, string font = Body, float ts = 0, string name = null)
         {
             var g = Node(p, lp, name ?? "btn " + label); var b = g.AddComponent<Btn>(); b.body = Mesh(g.transform, Vector3.zero, MeshGen.Box(new Vector3(size.x, size.y, depth), Mathf.Min(.008f, size.y * .2f)), mat).transform; b.click = click; b.depth = depth;
-            b.text = Text(b.body, new Vector3(0, 0, -depth / 2 - .0015f), label, ts > 0 ? ts : Mathf.Min(size.y * .5f, size.x * 1.1f / Mathf.Max(1, label.Length)), ink ?? Ink, font, size.x);
+            b.text = Text(b.body, new Vector3(0, 0, -depth / 2 - .0015f), label, ts > 0 ? ts : Mathf.Min(size.y * .5f, size.x * (font == Type ? .92f : 1.1f) / Mathf.Max(1, label.Length)), ink ?? Ink, font, size.x * .9f);
             Hot(g, label, b.Press); return b;
         }
         public static Lamp Lamp(Transform p, Vector3 lp, float r, Color c, bool on = false, float power = 2.4f)
@@ -172,6 +173,17 @@ namespace Wdi
     /// Turns forever. Fans, reels, gears, regret.
     public class Spin : MonoBehaviour { public Vector3 rate; void Update() => transform.Rotate(rate * Time.deltaTime, Space.Self); }
     /// Bobs and sways a little so rooms feel alive.
+    /// A label wrapped round something: turns on the thing's axis so it always reads square on.
+    public class Faces : MonoBehaviour
+    {
+        public float yaw = 40, pitch;
+        public static Transform On(Transform p, Vector3 lp, float pitch = 0) { var f = Kit.Node(p, lp, "faces").AddComponent<Faces>(); f.pitch = pitch; return f.transform; }
+        void LateUpdate()
+        {
+            var d = transform.parent.InverseTransformPoint(Game.I.Cam.transform.position) - transform.localPosition;
+            transform.localRotation = Quaternion.Euler(Mathf.Clamp(Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg, -pitch, pitch), Mathf.Clamp(Mathf.Atan2(-d.x, -d.z) * Mathf.Rad2Deg, -yaw, yaw), 0);
+        }
+    }
     public class Sway : MonoBehaviour { public Vector3 move, turn; public float speed = 1, phase; Vector3 p; Quaternion q; void Start() { p = transform.localPosition; q = transform.localRotation; } void Update() { float t = Time.time * speed + phase; transform.localPosition = p + move * Mathf.Sin(t); transform.localRotation = q * Quaternion.Euler(turn * Mathf.Sin(t * .83f + 1)); } }
     public class Flicker : MonoBehaviour { public Light l; float ph; public float amount = .3f, speed = 8; float b; void Start() { if (!l) l = GetComponent<Light>(); b = l.intensity; ph = UnityEngine.Random.value * 90; } void Update() => l.intensity = b * (1 - amount + amount * Mathf.PerlinNoise(Time.time * speed, ph)); }
 }

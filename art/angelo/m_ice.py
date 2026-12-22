@@ -19,7 +19,15 @@ def counter_ice(b):
 def stool_ice(b): b.cyl(.17, .07, (0, .7, 0), 'enamel_red', .025); b.torus(.17, .012, (0, .68, 0), 'chrome'); b.cyl(.03, .66, (0, .35, 0), 'chrome'); b.lathe([(.18, 0), (.16, .025), (.03, .05)], mat='chrome'); b.torus(.12, .01, (0, .25, 0), 'chrome')
 @model
 def igloo(b):
-    b.lathe([(1.05, 0)] + [(math.cos(a) * 1.05, math.sin(a) * 1.0) for a in [i * pi / 20 for i in range(1, 10)]] + [(0, 1.0)], mat='snow', seg=36); [b.torus(math.cos(a) * 1.055, .012, (0, math.sin(a) * 1.0, 0), 'ice_deep', seg=40, seg2=6) for a in (.22, .46, .72, 1.0)]; b.lathe([(.44, 0), (.44, .5), (.36, .5), (.36, 0)], (0, .28, -.72), 'snow', 24, (-90, 0, 0)); b.cyl(.35, .02, (0, .28, -.98), 'black', 0, (90, 0, 0))
+    L = [0, .24, .5, .78, 1.08]; b.lathe([(1.05, 0)] + [(math.cos(a) * 1.05, math.sin(a) * 1.0) for a in [i * pi / 20 for i in range(1, 10)]] + [(0, 1.0)], mat='snow', seg=36); [b.torus(math.cos(a) * 1.052, .011, (0, math.sin(a) * 1.0, 0), 'ice_deep', seg=40, seg2=6) for a in L[1:]]
+    for i, (p, q) in enumerate(zip(L, L[1:])):
+        n = (13, 12, 10, 7)[i]
+        for k in range(n):
+            t = (k + .5 * (i % 2)) * 2 * pi / n
+            if i < 2 and math.sin(t) < -.86: continue
+            b.tube([(math.cos(a) * 1.052 * math.cos(t), math.sin(a), math.cos(a) * 1.052 * math.sin(t)) for a in (p, (p + q) / 2, q)], .009, 'ice_deep', seg=6)
+    arch = lambda w, h: [(w, 0), (w, h)] + [(math.cos(a) * w, h + math.sin(a) * w) for a in [i * pi / 14 for i in range(1, 14)]] + [(-w, h), (-w, 0)]
+    b.prism(arch(.44, .22) + arch(.33, .22)[::-1], .44, (0, 0, -1.02), 'snow', .02); b.prism(arch(.335, .22), .03, (0, 0, -1.05), 'navy', 0)
 @model
 def snowman(b): b.ball(.32, (0, .28, 0), 'snow'); b.ball(.23, (0, .72, 0), 'snow'); b.ball(.16, (0, 1.05, 0), 'snow'); b.lathe([(.022, 0), (0, .16)], (0, 1.04, -.14), 'orange', 10, (-90, 0, 0)); [b.ball(.018, (s * .055, 1.1, -.14), 'black') for s in (-1, 1)]; [b.ball(.02, (0, y, z), 'black') for y, z in ((.8, -.215), (.7, -.23), (.6, -.2))]; b.torus(.15, .035, (0, .92, 0), 'fabric_red'); b.box((.07, .2, .03), (.09, .82, -.19), 'fabric_red', .01, (0, 0, 8)); [b.tube([(s * .2, .75, 0), (s * .42, .9, -.05), (s * .5, 1.02, -.05)], .012, 'wood_dark', seg=6) for s in (-1, 1)]; b.cyl(.17, .02, (0, 1.19, 0), 'black'); b.cyl(.11, .16, (0, 1.27, 0), 'black', .008)
 @model

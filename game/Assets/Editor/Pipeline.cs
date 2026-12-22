@@ -37,7 +37,7 @@ namespace Wdi.EditorTools
         void OnPreprocessTexture()
         {
             var t = (TextureImporter)assetImporter;
-            if (assetPath.Contains("Resources/Tex")) { t.sRGBTexture = false; t.wrapMode = TextureWrapMode.Repeat; t.anisoLevel = 6; t.mipmapEnabled = true; t.maxTextureSize = 512; t.textureCompression = TextureImporterCompression.CompressedHQ; t.alphaIsTransparency = false; }
+            if (assetPath.Contains("Resources/Tex")) { t.sRGBTexture = false; t.wrapMode = TextureWrapMode.Repeat; t.anisoLevel = 6; t.mipmapEnabled = true; t.maxTextureSize = 1024; t.textureCompression = TextureImporterCompression.CompressedHQ; t.alphaIsTransparency = false; }
             if (assetPath.Contains("Resources/Photos")) { t.wrapMode = TextureWrapMode.Clamp; t.maxTextureSize = 1024; t.textureCompression = TextureImporterCompression.CompressedHQ; t.npotScale = TextureImporterNPOTScale.None; }
         }
         void OnPreprocessAudio()
@@ -156,7 +156,7 @@ namespace Wdi.EditorTools
 
         static void Player()
         {
-            PlayerSettings.companyName = "Nearby"; PlayerSettings.productName = "What Did I Come In Here For"; PlayerSettings.bundleVersion = "1.1.0"; PlayerSettings.Android.bundleVersionCode = 2; PlayerSettings.iOS.buildNumber = "2";
+            PlayerSettings.companyName = "Nearby"; PlayerSettings.productName = "What Did I Come In Here For"; PlayerSettings.bundleVersion = "1.2.0"; PlayerSettings.Android.bundleVersionCode = 3; PlayerSettings.iOS.buildNumber = "3";
             foreach (var t in new[] { NamedBuildTarget.Standalone, NamedBuildTarget.Android, NamedBuildTarget.iOS }) PlayerSettings.SetApplicationIdentifier(t, "com.nearbycoder.whatdidicomeinherefor");
             PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.runInBackground = true; PlayerSettings.defaultScreenWidth = 1440; PlayerSettings.defaultScreenHeight = 810; PlayerSettings.resizableWindow = true; PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
             PlayerSettings.SplashScreen.show = false; var ic = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Icon.png"); if (ic) PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { ic }, IconKind.Any);

@@ -17,8 +17,9 @@ namespace Wdi
         {
             var src = Resources.Load<GameObject>("Models/" + model); GameObject g;
             if (!src) { Debug.LogError("Missing model " + model); g = Kit.Box(null, Vector3.zero, Vector3.one * .2f, "magenta"); } else g = Instantiate(src);
-            g.name = model; var n = new GameObject(model); n.transform.SetParent(parent ? parent : transform, false); n.transform.localPosition = p; n.transform.localEulerAngles = new Vector3(0, yaw, 0); n.transform.localScale = Vector3.one * k; g.transform.SetParent(n.transform, false); return n;
+            g.name = model; var n = new GameObject(model); n.transform.SetParent(parent ? parent : transform, false); n.transform.localPosition = p; n.transform.localEulerAngles = new Vector3(0, yaw, 0); n.transform.localScale = Vector3.one * k; g.transform.SetParent(n.transform, false); if (Bot.Auditing) Props.Add(n); return n;
         }
+        public readonly HashSet<GameObject> Props = new HashSet<GameObject>();
         public GameObject Prop(string model, float x, float y, float z, float yaw = 0, float k = 1, Transform parent = null) => Prop(model, new Vector3(x, y, z), yaw, k, parent);
         /// A model scaled and centred to stand in a given space, base at the node's origin.
         public GameObject Fitted(string model, string name, float w, float h, Transform parent, float yaw = 0)
@@ -32,7 +33,7 @@ namespace Wdi
 
         /// Something to poke for a joke. Lines cycle.
         public Hot Look(GameObject g, string label, params string[] lines) { var h = Kit.Hot(g, label); h.looks = lines; return h; }
-        public Hot Pickup(GameObject g, string item, string label = null) { var h = Kit.Hot(g, label ?? Items[item].name, () => Give(item), .35f); On("got:" + item, _ => g.SetActive(false)); return h; }
+        public Hot Pickup(GameObject g, string item, string label = null) { var h = Kit.Hot(g, label ?? Items[item].name, () => { if (Bot.Auditing) Audit.Look(this, g); Give(item); }, .35f); On("got:" + item, _ => g.SetActive(false)); return h; }
         public Hot DocHot(GameObject g, string doc, string label = null) => Kit.Hot(g, label ?? Docs[doc].title, () => OpenDoc(doc), .3f);
 
         /// A sheet of paper in the world that opens a document. Forward of the sheet points away from the reader.
@@ -44,6 +45,14 @@ namespace Wdi
             DocHot(g, doc); return g;
         }
 
+        /// A framed poster with a flattened model for a picture. Wall coordinates as OnWall.
+        public Transform Poster(int wall, float x, float y, float w, float h, string mat, Color ink, string title, string sub, string model, float size, float yaw = 0, float lift = 0)
+        {
+            var n = OnWall(wall, x, y, .012f); Kit.Box(n, Vector3.zero, new Vector3(w + .05f, h + .05f, .024f), "wood_dark", .006f); Kit.Box(n, new Vector3(0, 0, -.004f), new Vector3(w, h, .022f), mat, 0); Kit.Box(n, new Vector3(0, h * .1f, -.005f), new Vector3(w * .84f, h * .52f, .022f), "paper", 0);
+            var p = Fitted(model, "poster picture", w * size, h * .44f, n, yaw).transform; p.localPosition = new Vector3(0, -h * .13f + lift, -.02f); p.localScale = new Vector3(1, 1, .06f); foreach (var c in p.GetComponentsInChildren<Collider>()) DestroyImmediate(c);
+            Kit.Text(n, new Vector3(0, h * .425f, -.0165f), title, h * .085f, ink, Kit.Display, w * .9f); Kit.Text(n, new Vector3(0, -h * .33f, -.0165f), sub, h * .05f, ink, Kit.Body, w * .86f); return n;
+        }
+
         // ---- light
         public Light Lit(LightType t, Vector3 p, int hex, float power, float range = 8, bool shadow = false, Vector3 euler = default, float spot = 80)
         {
@@ -51,8 +60,7 @@ namespace Wdi
         }
         public void Ambient(int sky, int side, int ground, float k = 1, int fog = 0, float density = 0)
         {
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight; RenderSettings.ambientSkyColor = Mats.C(sky) * k; RenderSettings.ambientEquatorColor = Mats.C(side) * k; RenderSettings.ambientGroundColor = Mats.C(ground) * k;
-            var sh = new UnityEngine.Rendering.SphericalHarmonicsL2(); sh.AddAmbientLight((Mats.C(side) * k).linear); sh.AddDirectionalLight(Vector3.up, ((Mats.C(sky) - Mats.C(side)) * k), .55f); sh.AddDirectionalLight(Vector3.down, ((Mats.C(ground) - Mats.C(side)) * k), .55f); RenderSettings.ambientProbe = sh;
+            Game.Fill(Mats.C(sky) * k, Mats.C(side) * k, Mats.C(ground) * k);
             RenderSettings.fog = density > 0; RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.fogColor = Mats.C(fog); RenderSettings.fogDensity = density;
         }
 

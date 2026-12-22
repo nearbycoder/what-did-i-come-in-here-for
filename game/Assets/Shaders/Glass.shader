@@ -26,7 +26,7 @@ Shader "WDI/Glass"
                 half spec = pow(saturate(dot(n, normalize(l.direction + v))), 120) * 1.5;
                 half a = saturate(_Color.a + f * 0.35);
                 half3 c = _Color.rgb * (SampleSH(n) + 0.15) * _Color.a + r * (0.08 + f * 0.7) + spec * l.color + _Emit.rgb;
-                c += _Glow * half3(1,0.78,0.35) * (0.15 + f);
+                c += _Glow * half3(1,0.78,0.35) * (0.05 + f * 0.6);
                 return half4(c, a);
             }
             ENDHLSL

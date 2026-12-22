@@ -39,11 +39,11 @@ def shelf_toy(b): [b.box((1.7, .03, .3), (0, y, 0), 'wood_pale', .008) for y in 
 @model
 def bunting(b): b.tube([(-1.5, 0, 0), (-.75, -.16, 0), (0, -.2, 0), (.75, -.16, 0), (1.5, 0, 0)], .006, 'white'); [b.prism([(-.09, 0), (.09, 0), (0, -.2)], .005, (x, -.2 + .2 * (x / 1.5) ** 2, 0), c, .001) for x, c in zip([-1.25 + i * .357 for i in range(8)], ('red', 'yellow', 'blue', 'green') * 2)]
 @model
-def drum(b): b.cyl(.17, .2, (0, .12, 0), 'enamel_red', .005); [b.torus(.172, .012, (0, y, 0), 'gold') for y in (.03, .22)]; b.cyl(.165, .01, (0, .225, 0), 'paper', .003); [b.tube([(math.cos(a) * .174, .03, math.sin(a) * .174), (math.cos(a + .26) * .174, .22, math.sin(a + .26) * .174)], .004, 'ivory', seg=5) for a in [i * pi / 6 for i in range(12)]]
+def drum(b): b.cyl(.16, .02, (0, .01, 0), 'wood_dark', .003); b.cyl(.17, .2, (0, .12, 0), 'enamel_red', .005); [b.torus(.172, .012, (0, y, 0), 'gold') for y in (.03, .22)]; b.cyl(.165, .01, (0, .225, 0), 'paper', .003); [b.tube([(math.cos(a) * .174, .03, math.sin(a) * .174), (math.cos(a + .26) * .174, .22, math.sin(a + .26) * .174)], .004, 'ivory', seg=5) for a in [i * pi / 6 for i in range(12)]]
 @model
 def abc(b): [(b.box((.12, .12, .12), p, c, .012, (0, r, 0)), None) for p, c, r in (((-.07, .06, 0), 'red', 8), ((.08, .06, .01), 'blue', -12), ((.0, .18, 0), 'yellow', 20))]
 @model
-def lamp_balloon(b): b.ball(.2, (0, 0, 0), 'glow_warm', (1, 1.1, 1)); b.lathe([(.1, -.24), (.13, -.19)], mat='red'); b.box((.12, .09, .12), (0, -.42, 0), 'wood', .015); [b.tube([(x * 1.8, -.2, z * 1.8), (x, -.38, z)], .003, 'wood_pale', seg=5) for x in (-.055, .055) for z in (-.055, .055)]; b.tube([(0, .2, 0), (0, .6, 0)], .004, 'white', seg=5)
+def lamp_balloon(b): b.gores(.2, (0, 0, 0), ['glow_warm', 'glow_warm', 'red', 'glow_warm', 'glow_warm', 'yellow'], (1, 1.1, 1)); b.lathe([(.1, -.24), (.13, -.19)], mat='red'); b.box((.12, .09, .12), (0, -.42, 0), 'wood', .015); [b.tube([(x * 1.8, -.2, z * 1.8), (x, -.38, z)], .003, 'wood_pale', seg=5) for x in (-.055, .055) for z in (-.055, .055)]; b.tube([(0, .2, 0), (0, .6, 0)], .004, 'white', seg=5)
 @model
 def windkey(b): b.cyl(.008, .07, (0, -.02, 0), 'gold', .002); [b.torus(.022, .007, (x, .035, 0), 'gold', (90, 0, 0), 18, 8) for x in (-.022, .022)]
 @model

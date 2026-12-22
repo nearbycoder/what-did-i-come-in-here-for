@@ -98,10 +98,10 @@ Shader "WDI/Toy"
                 d.preExposureMultiplier = 1;
                 half4 c = UniversalFragmentPBR(d, s, false, true, false, false, true, false, true);
                 half f = pow(1 - saturate(dot(n, d.viewDirectionWS)), 3);
-                c.rgb += f * _Rim * ao * (d.bakedGI + 0.05) * 2;
+                c.rgb += f * _Rim * ao * (d.bakedGI + 0.05) * 2 * lerp(half3(1,1,1), saturate(base * 1.8), 0.8);
                 c.rgb += _Emit.rgb * lerp(1, m, 0.5);
                 half pulse = 0.55 + 0.45 * sin(_Time.y * 5);
-                c.rgb += _Glow * pulse * (half3(1, 0.78, 0.35) * (0.10 + f * 0.9));
+                c.rgb *= 1 + _Glow * pulse * 0.45; c.rgb += _Glow * pulse * half3(1, 0.78, 0.35) * (0.012 + f * 0.5);
                 c.rgb = BlendDistanceFogColor(c.rgb, i.cs, unity_FogColor.rgb);
                 return half4(c.rgb, 1);
             }

@@ -8,7 +8,7 @@ namespace Wdi
     {
         public static void Place(Room room, Rng r)
         {
-            var spots = room.SockSpots; if (spots.Count < 3) return;
+            var spots = room.SockSpots; if (spots.Count < 3) return; if (Bot.Auditing) { foreach (var s in spots) { var g = room.Prop("sock", s.pos, s.yaw, 1, s.parent); var sk = g.AddComponent<Hot>(); sk.label = "sock"; sk.prio = .4f; } return; }
             var ix = r.Perm(spots.Count); string[] mats = { "fabric_red", "fabric_blue", "fabric_orange", "fabric_green", "fabric_lilac" };
             for (int k = 0; k < 3; k++)
             {

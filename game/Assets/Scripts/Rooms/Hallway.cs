@@ -8,7 +8,7 @@ namespace Wdi
         Transform cam; float t; GameObject handel;
         public void Build()
         {
-            var g = Game.I; g.Look(1.0f, 14, 12, .7f, .38f, 0xfff0e0); var tr = transform; RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.fogColor = Mats.C(0x140d14); RenderSettings.fogDensity = .055f; var sh = new UnityEngine.Rendering.SphericalHarmonicsL2(); sh.AddAmbientLight(Mats.C(0x8a6a78).linear * 1.1f); RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight; RenderSettings.ambientSkyColor = RenderSettings.ambientEquatorColor = RenderSettings.ambientGroundColor = Mats.C(0x8a6a78); RenderSettings.ambientProbe = sh; g.Cam.backgroundColor = Mats.C(0x140d14);
+            var g = Game.I; g.Look(1.0f, 14, 12, .7f, .38f, 0xfff0e0); var tr = transform; RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.fogColor = Mats.C(0x140d14); RenderSettings.fogDensity = .055f; var am = Mats.C(0x8a6a78); Game.Fill(am, am, am); g.Cam.backgroundColor = Mats.C(0x140d14);
             float L = 30, W = 3.2f, H = 2.9f; void Wall(Vector3 p, Vector3 e, float w, float h, string m) { var x = Kit.Mesh(tr, p, MeshGen.Wall(w, h, null), m); x.transform.localEulerAngles = e; }
             Wall(new Vector3(-W / 2, 0, -2), new Vector3(0, -90, 0), L, H, "wp_damask"); Wall(new Vector3(W / 2, 0, L - 2), new Vector3(0, 90, 0), L, H, "wp_damask"); Wall(new Vector3(-W / 2, 0, -2), new Vector3(90, 0, 0), W, L, "planks_dark"); Wall(new Vector3(-W / 2, H, L - 2), new Vector3(-90, 0, 0), W, L, "ceiling_dark"); Kit.Box(tr, new Vector3(0, .004f, 12), new Vector3(1.3f, .012f, 28), "carpet_red", .002f);
             foreach (var s in new[] { -1, 1 }) { Kit.Box(tr, new Vector3(s * (W / 2 - .012f), .09f, 12), new Vector3(.025f, .18f, L), "wood_dark", .004f); Kit.Box(tr, new Vector3(s * (W / 2 - .015f), H - .06f, 12), new Vector3(.06f, .12f, L), "gold", .01f); }
@@ -23,8 +23,8 @@ namespace Wdi
         }
         void Update()
         {
-            t += Time.deltaTime; if (!cam) return; cam.SetPositionAndRotation(new Vector3(Mathf.Sin(t * .21f) * .06f - .1f, 1.5f + Mathf.Sin(t * .3f) * .03f, -1.72f), Quaternion.Euler(3 + Mathf.Sin(t * .23f) * .6f, 3 + Mathf.Sin(t * .17f) * 1.6f, 0));
-            handel.transform.localPosition = new Vector3(.42f, 1.42f + Mathf.Sin(t * 1.1f) * .022f, -.55f); handel.transform.localRotation = Quaternion.Euler(Mathf.Sin(t * .9f) * 5, 14 + Mathf.Sin(t * .6f) * 14, Mathf.Sin(t * .7f) * 5); foreach (Transform x in handel.GetComponentsInChildren<Transform>()) if (x.name.StartsWith("eye")) x.localScale = new Vector3(1, t % 4.2f < .14f ? .08f : 1, 1);
+            t += Time.deltaTime; if (!cam) return; cam.SetPositionAndRotation(new Vector3(Mathf.Sin(t * .21f) * .06f - .1f, 1.5f + Mathf.Sin(t * .3f) * .03f, -1.72f), Quaternion.Euler(3 + Mathf.Sin(t * .23f) * .6f, -6 + Mathf.Sin(t * .17f) * 1.2f, 0));
+            handel.transform.localPosition = new Vector3(.36f, 1.42f + Mathf.Sin(t * 1.1f) * .022f, -.55f); handel.transform.localRotation = Quaternion.Euler(Mathf.Sin(t * .9f) * 5, 14 + Mathf.Sin(t * .6f) * 14, Mathf.Sin(t * .7f) * 5); foreach (Transform x in handel.GetComponentsInChildren<Transform>()) if (x.name.StartsWith("eye")) x.localScale = new Vector3(1, t % 4.2f < .14f ? .08f : 1, 1);
         }
     }
 }

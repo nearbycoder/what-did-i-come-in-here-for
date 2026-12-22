@@ -10,7 +10,9 @@ from mathutils.bvhtree import BVHTree
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../game/Assets/Resources/Models')
 MODELS = {}
-def model(f): MODELS[f.__name__] = f; return f
+def model(f):
+    if f.__name__ in MODELS: raise SystemExit('two models are called ' + f.__name__)
+    MODELS[f.__name__] = f; return f
 pi = math.pi
 def rad(a): return a * pi / 180
 
@@ -19,6 +21,17 @@ class Part:
     def slot(s, m):
         if m not in s.mats: s.mats.append(m)
         return s.mats.index(m)
+
+def soften(pr, lo=18, hi=68, short=.011):
+    """Round off the gentle bends in a turned profile and leave the crisp edges alone."""
+    out = [pr[0]]
+    for a, b, c in zip(pr, pr[1:], pr[2:]):
+        u, v = (b[0] - a[0], b[1] - a[1]), (c[0] - b[0], c[1] - b[1]); m, n = math.hypot(*u), math.hypot(*v)
+        turn = abs(math.degrees(math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]))) if m > 1e-6 and n > 1e-6 else 0
+        if min(m, n) < short or not lo < turn < hi: out.append(b); continue
+        k = min(m, n) * .28; out += [(b[0] - u[0] / m * k, b[1] - u[1] / m * k), (b[0] + v[0] / n * k, b[1] + v[1] / n * k)]
+    return out + [pr[-1]]
+
 
 class B:
     """The builder handed to every model function."""
@@ -57,13 +70,23 @@ class B:
         bv = min(bevel, min(size) * .49)
         if bv > 0: bmesh.ops.bevel(t, geom=t.edges[:], offset=bv, segments=seg, profile=.5, affect='EDGES', clamp_overlap=True)
         return s.add(t, mat, loc, rot)
+    def cavity(s, size, loc, hole, depth, mat='wood', lining='white', bevel=.02):
+        """A box you can open: hole is (x0, x1, y0, y1) in the model's own space, cut into the front (-z) face, lined, and really empty inside."""
+        t = bmesh.new(); bmesh.ops.create_cube(t, size=1); [setattr(v, 'co', Vector([v.co[i] * size[i] for i in range(3)])) for v in t.verts]; bv = min(bevel, min(size) * .49); outer = set(t.edges); z0 = -size[2] / 2; x0, x1, y0, y1 = hole[0] - loc[0], hole[1] - loc[0], hole[2] - loc[1], hole[3] - loc[1]
+        f = min(t.faces, key=lambda f: f.calc_center_median().z); bmesh.ops.inset_individual(t, faces=[f], thickness=min(size[:2]) * .1)
+        for v in f.verts: v.co = Vector((x0 if v.co.x < 0 else x1, y0 if v.co.y < 0 else y1, z0))
+        g = bmesh.ops.extrude_discrete_faces(t, faces=[f])['faces'][0]
+        for v in g.verts: v.co.z += depth
+        bmesh.ops.bevel(t, geom=[e for e in t.edges if all(abs(abs(v.co[i]) - size[i] / 2) < 1e-5 for v in e.verts for i in range(3))], offset=bv, segments=3, profile=.5, affect='EDGES', clamp_overlap=True); s.add(t, mat, loc)
+        k = .004; w, h, cx, cy, zb = x1 - x0, y1 - y0, (hole[0] + hole[1]) / 2, (hole[2] + hole[3]) / 2, loc[2] + z0; zc = zb + depth / 2 + .002
+        s.box((w - .001, h - .001, k), (cx, cy, zb + depth - k / 2), lining, 0); [s.box((k, h - .001, depth - .006), (cx + q * (w / 2 - k / 2), cy, zc), lining, 0) for q in (-1, 1)]; [s.box((w - .001, k, depth - .006), (cx, cy + q * (h / 2 - k / 2), zc), lining, 0) for q in (-1, 1)]; return s
     def lathe(s, prof, loc=(0, 0, 0), mat='white', seg=28, rot=(0, 0, 0), k=(1, 1, 1)):
         """prof: (radius, height) pairs. Closed automatically onto the axis."""
-        t = bmesh.new(); pr = list(prof)
+        t = bmesh.new(); pr = soften(soften(list(prof)))
         if pr[0][0] > 1e-5: pr = [(0, pr[0][1])] + pr
         if pr[-1][0] > 1e-5: pr = pr + [(0, pr[-1][1])]
         rings = []
-        for r, y in pr: rings.append([t.verts.new((0, y, 0))] if r <= 1e-5 else [t.verts.new((math.cos(i * 2 * pi / seg) * r * k[0], y * k[1], math.sin(i * 2 * pi / seg) * r * k[2])) for i in range(seg)])
+        for r, y in pr: rings.append([t.verts.new((0, y * k[1], 0))] if r <= 1e-5 else [t.verts.new((math.cos(i * 2 * pi / seg) * r * k[0], y * k[1], math.sin(i * 2 * pi / seg) * r * k[2])) for i in range(seg)])
         for a, b in zip(rings, rings[1:]):
             for i in range(seg):
                 j = (i + 1) % seg; q = [a[i % len(a)], a[j % len(a)], b[j % len(b)], b[i % len(b)]]; u = []
@@ -76,6 +99,14 @@ class B:
         return s.lathe([(max(r - b, 0), -y), (r, -y + b), (r2, y - b), (max(r2 - b, 0), y)], loc, mat, seg, rot)
     def ball(s, r, loc=(0, 0, 0), mat='white', k=(1, 1, 1), rot=(0, 0, 0), seg=22, lo=0, hi=1):
         n = seg // 2; return s.lathe([(math.cos(-pi / 2 + pi * (lo + (hi - lo) * i / n)) * r, math.sin(-pi / 2 + pi * (lo + (hi - lo) * i / n)) * r) for i in range(n + 1)], loc, mat, seg, rot, k)
+    def gores(s, r, loc, mats, k=(1, 1, 1), seg=24, n=12):
+        """A balloon: a ball sewn from upright panels, one material after another."""
+        for m in range(len(mats)):
+            t = bmesh.new()
+            for g in range(m, seg, len(mats)):
+                col = [[t.verts.new((math.cos(c * 2 * pi / seg) * math.cos(e) * r * k[0], math.sin(e) * r * k[1], math.sin(c * 2 * pi / seg) * math.cos(e) * r * k[2])) for c in (g, g + 1)] for e in (-pi / 2 * .999 + pi * .999 * i / n for i in range(n + 1))]
+                for a, b in zip(col, col[1:]): t.faces.new([a[0], a[1], b[1], b[0]])
+            s.add(t, mats[m], loc)
     def bowl(s, prof, loc=(0, 0, 0), mat='white', wall=.006, seg=28, rot=(0, 0, 0)):
         """Open vessel: outer profile bottom to top, returned down the inside."""
         inner = [(max(r - wall, .0005), max(y, prof[0][1] + wall)) for r, y in reversed(prof)]; return s.lathe(list(prof) + inner, loc, mat, seg, rot)
