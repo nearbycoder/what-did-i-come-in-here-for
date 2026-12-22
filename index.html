@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Did I Come In Here For? A ten-room escape comedy</title>
+<meta name="description" content="You walked into the kitchen and forgot why. Now you're in the Bureau of Forgotten Reasons with a talking doorknob and ten locked rooms. Free, open source, plays in your browser.">
+<meta property="og:title" content="What Did I Come In Here For?"><meta property="og:description" content="Ten locked rooms, one talking doorknob, and a very good reason you've forgotten. Free in your browser."><meta property="og:image" content="https://nearbycoder.github.io/what-did-i-come-in-here-for/img/card.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#160f15">
+<link rel="icon" href="img/icon.png"><link rel="apple-touch-icon" href="img/icon.png"><link rel="preload" href="fonts/display.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero" id="top">
+  <picture><source media="(max-width:700px)" srcset="img/hall-s.webp"><img class="hall" src="img/hall.webp" alt="" width="2400" height="1350"></picture>
+  <nav><a class="mark" href="#top">What Did I Come In Here For?</a><a href="#rooms">Rooms</a><a href="#runs">Speedruns</a><a href="#download">Download</a><a href="#cheat">Cheat sheet</a><a href="https://github.com/nearbycoder/what-did-i-come-in-here-for">Source</a></nav>
+  <div class="pitch">
+    <h1>What Did I Come In Here For?</h1>
+    <p>You walked into Nana’s kitchen and forgot why. Everybody does. But this time you fell out after the thought, and now there are ten locked rooms between you and the reason.</p>
+    <div class="go"><a class="btn" href="play/">Play in your browser</a><a class="btn ghost" href="#download">Get the download</a></div>
+    <small>Free, with nothing to sign up for. Built to take about an hour a room, if you’re honest with the hint button.</small>
+  </div>
+  <button class="handel" id="handel" aria-label="Talk to Handel, a doorknob"><img src="img/handel.webp" alt="" width="640" height="560"><i class="eye l"><b></b></i><i class="eye r"><b></b></i></button>
+  <p class="speech" id="speech" aria-live="polite">Hello. I’m Handel. I’m a doorknob. One of us had better be going somewhere.</p>
+</header>
+
+<main>
+<section id="rooms" class="rooms">
+  <div class="wrap head"><h2>Ten doors</h2><p>No two rooms share a place, a tune or a way of being difficult. Between them there are 70 puzzles, and not one is a hunt for a pixel.</p></div>
+  <div class="corridor" id="corridor" role="tablist" aria-label="Rooms"></div>
+  <div class="wrap stage" id="stage">
+    <figure><img id="shot" alt="" width="1600" height="900"></figure>
+    <div class="about"><h3 id="rt"></h3><p id="rb"></p><p id="rd"></p><button class="hear" id="hear"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3l12 7-12 7z"/></svg><span>Hear the room</span></button></div>
+  </div>
+</section>
+
+<section class="story">
+  <div class="wrap">
+    <article class="form">
+      <p class="fno">BUREAU OF FORGOTTEN REASONS<span>FORM 27-B</span></p>
+      <h2>Reason for visit</h2>
+      <dl><dt>Name</dt><dd>You</dd><dt>Date</dt><dd>Nana’s 80th birthday</dd><dt>Came in here for</dt><dd class="blot">&nbsp;</dd></dl>
+      <p>Every time somebody walks into a room and forgets why, the reason has to go somewhere. It goes to the Bureau, where it’s stamped, filed and looked after by Ms. Placed, who is extremely polite and is not, strictly speaking, inside her cardigan.</p>
+      <p>You grabbed a doorknob on the way down. He came off. His name is Handel, he has opinions, and he’s your only way back through any of these doors.</p>
+      <p>At the end of each room there’s some small thing on the floor. A ticket. A whistle. A marble. They’re other people’s lost property, probably. They do seem to know you.</p>
+      <img class="stampm" src="img/stamp.svg" alt="Stamped: pending" width="220" height="92">
+    </article>
+    <div class="bits" aria-hidden="true"><img src="img/mem_2.webp" alt=""><img src="img/mem_3.webp" alt=""><img src="img/mem_5.webp" alt=""><img src="img/mem_7.webp" alt=""><img src="img/mem_8.webp" alt=""><img src="img/mem_9.webp" alt=""></div>
+  </div>
+</section>
+
+<section class="try">
+  <div class="wrap">
+    <h2>Here’s one to be going on with</h2>
+    <p class="lede">The matches are in one of these drawers. Nana labelled them, and she tells you that <strong>exactly one label is true</strong>.</p>
+    <div class="drawers" id="drawers">
+      <button data-d="0"><span>The matches are in here.</span><i></i></button>
+      <button data-d="1"><span>The matches are not in here.</span><i></i></button>
+      <button data-d="2"><span>The matches are not in the left drawer.</span><i></i></button>
+    </div>
+    <div class="said"><img src="img/handel_left.webp" alt="Handel" width="86" height="60"><p id="verdict" aria-live="polite">Take your time. I’m a doorknob. I’ve nowhere to be.</p><button class="link" id="nudge">Give me a nudge</button></div>
+  </div>
+</section>
+
+<section class="runs" id="runs">
+  <div class="wrap">
+    <div>
+      <h2>Then you remember you forgot the matches</h2>
+      <p>Finish the story and the clock comes out. The Matches Run is all ten rooms, back to back, while a cake goes stale.</p>
+      <dl class="modes">
+        <div><dt>Classic</dt><dd>The story’s own answers. Know them, and it’s pure footwork.</dd></div>
+        <div><dt>Daily shuffle</dt><dd>Every code, clue and culprit rebuilt from today’s date, the same for everybody. One cake, whole world.</dd></div>
+        <div><dt>Race a seed</dt><dd>Pick a number, send it to a friend, stop being friends.</dd></div>
+        <div><dt>Time trial</dt><dd>One room, any room you’ve finished, story or shuffled.</dd></div>
+      </dl>
+    </div>
+    <aside class="card">
+      <p class="fno">TODAY’S SHUFFLE</p><p class="seed" id="seed">20260101</p><p class="left">New cake in <b id="left">--:--:--</b></p>
+      <table><tbody><tr><td>The Kitchen, Allegedly</td><td>under 10:00</td></tr><tr><td>The Lost Train of Thought</td><td>under 14:00</td></tr><tr><td>Deja Vu</td><td>under 16:00</td></tr></tbody></table>
+      <p class="fine">Times for an “Unforgettable” stamp. No hints allowed. A nudge adds a minute, a proper clue two, and being told outright adds five.</p>
+    </aside>
+  </div>
+</section>
+
+<section class="get" id="download">
+  <div class="wrap">
+    <h2>Take it home</h2>
+    <p class="lede">It’s the same game everywhere. Progress stays on whichever device you’re playing on.</p>
+    <ul class="dl" id="dl">
+      <li data-os="web"><a href="play/"><b>Browser</b><span>Chrome, Edge, Firefox or Safari with WebGL 2. Phones too, held sideways.</span><em>Play now</em></a></li>
+      <li data-os="mac"><a href="https://github.com/nearbycoder/what-did-i-come-in-here-for/releases/latest/download/What-Did-I-Come-In-Here-For-macOS.zip"><b>Mac</b><span>Apple silicon, macOS 12 or later. It isn’t notarised, so the first time, go to System Settings, Privacy &amp; Security and choose Open Anyway.</span><em>77 MB</em></a></li>
+      <li data-os="win"><a href="https://github.com/nearbycoder/what-did-i-come-in-here-for/releases/latest/download/What-Did-I-Come-In-Here-For-Windows-x64.zip"><b>Windows</b><span>Windows 10 or 11, 64-bit. Unzip, run the .exe. If SmartScreen frowns, choose More info, then Run anyway.</span><em>85 MB</em></a></li>
+      <li data-os="linux"><a href="https://github.com/nearbycoder/what-did-i-come-in-here-for/releases/latest/download/What-Did-I-Come-In-Here-For-Linux-x64.tar.gz"><b>Linux</b><span>x86-64 with Vulkan or OpenGL 4.5. Unpack it and run the .x86_64 file.</span><em>84 MB</em></a></li>
+      <li data-os="android"><a href="https://github.com/nearbycoder/what-did-i-come-in-here-for/releases/latest/download/What-Did-I-Come-In-Here-For-Android-arm64.apk"><b>Android</b><span>An APK for 64-bit phones and tablets. Your browser will ask you to allow installs from it.</span><em>69 MB</em></a></li>
+      <li data-os="ios"><a href="https://github.com/nearbycoder/what-did-i-come-in-here-for/releases/latest/download/What-Did-I-Come-In-Here-For-iOS-unsigned.ipa"><b>iPhone and iPad</b><span>An unsigned IPA. Apple needs you to sign it yourself, with Xcode, AltStore or Sideloadly. If that sentence was no fun, open the browser version and add it to your Home Screen.</span><em>78 MB</em></a></li>
+    </ul>
+    <p class="fine"><a href="https://github.com/nearbycoder/what-did-i-come-in-here-for/releases/latest">All files, checksums and an iOS Simulator build</a> are on the release page.</p>
+  </div>
+</section>
+
+<section class="cheat" id="cheat">
+  <div class="wrap">
+    <a class="sheets" href="cheat-sheet.pdf" tabindex="-1" aria-hidden="true"><img src="img/sheet-2.webp" alt=""><img src="img/sheet-1.webp" alt=""><img src="img/sheet-0.webp" alt=""></a>
+    <div>
+      <h2>Things you were supposed to work out yourself</h2>
+      <p>The cheat sheet has all ten rooms: what unlocks what, the trick to every puzzle, every Story answer, and a photograph of each left sock. It’s 23 pages, made to be printed and hidden from whoever you’re playing with.</p>
+      <p>Handel would like it noted that he does hints, inside the game, for free, and that he’s <em>right there</em>.</p>
+      <a class="btn" href="cheat-sheet.pdf" download="What-Did-I-Come-In-Here-For-Cheat-Sheet.pdf">Download the PDF</a> <span class="size">6 MB</span>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <img src="img/sock.webp" alt="A single left sock" width="110" height="80">
+  <p>MIT licensed and <a href="https://github.com/nearbycoder/what-did-i-come-in-here-for">open source</a>, puzzles, models, music and all. Built in Unity, modelled by script in <a href="https://angelo.studio">Angelo</a>, and every note is arithmetic. The voices are AI-generated and entirely made up; no real person was copied. There are thirty of these socks. They’re all left ones.</p>
+</div></footer>
+<script src="site.js"></script>
+</body>
+</html>
