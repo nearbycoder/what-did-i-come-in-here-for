@@ -18,7 +18,7 @@ namespace Wdi
         void Awake()
         {
             I = this; Application.targetFrameRate = 60; Save.Load(); Bot.ReadArgs(); if (Save.D.quality < 0) Save.D.quality = Application.isMobilePlatform ? 0 : 1; ApplyQuality();
-            gameObject.AddComponent<Tw>(); gameObject.AddComponent<Audio>();
+            gameObject.AddComponent<Tw>(); gameObject.AddComponent<Audio>(); gameObject.AddComponent<Voice>();
             var c = new GameObject("Camera") { tag = "MainCamera" }; Cam = c.AddComponent<Camera>(); c.AddComponent<AudioListener>(); Cam.nearClipPlane = .04f; Cam.farClipPlane = 160; Cam.cullingMask = ~(1 << 8); Cam.clearFlags = CameraClearFlags.SolidColor; Cam.backgroundColor = Color.black; Cam.allowHDR = true;
             var cd = Cam.GetUniversalAdditionalCameraData(); cd.renderPostProcessing = true; cd.antialiasing = Application.isMobilePlatform ? AntialiasingMode.None : AntialiasingMode.SubpixelMorphologicalAntiAliasing;
             var v = new GameObject("Post"); vol = v.AddComponent<Volume>(); vol.isGlobal = true; vol.priority = 10; vol.profile = ScriptableObject.CreateInstance<VolumeProfile>();

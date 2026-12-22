@@ -50,7 +50,7 @@ namespace Wdi
             if (h != null && use == null && useAt == null && give == null) { }
             if (useAt != null) { useAt(at); return; }
             if (use != null) { use(); return; }
-            if (looks != null && looks.Length > 0) { room.Handel(looks[Mathf.Min(lookIx, looks.Length - 1)]); lookIx = (lookIx + 1) % looks.Length; Audio.Play("tap"); }
+            if (looks != null && looks.Length > 0) { room.Quip(looks[Mathf.Min(lookIx, looks.Length - 1)]); lookIx = (lookIx + 1) % looks.Length; Audio.Play("tap"); }
         }
     }
 

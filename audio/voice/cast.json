@@ -1,0 +1,62 @@
+{
+ "handel": {
+  "take": 1,
+  "say": "Right. Don't panic. You grabbed the doorknob on the way down, and that's me. Handel. With an E. No, the other E! I've been on both sides of every argument in this house, so if you're stuck, just ask.",
+  "voice": "A middle-aged British man with a warm, bright, slightly theatrical baritone. Quick-witted and dry, like a beloved British sitcom actor or children's audiobook narrator. Lively, expressive intonation, crisp diction, a smile in the voice, brisk pace."
+ },
+ "placed": {
+  "take": 2,
+  "say": "Welcome to the Bureau of Forgotten Reasons. When you walk into a room and forget why, the reason comes here, and we file it. Please take a number, dear. Somebody will be with you, eventually.",
+  "voice": "An elderly British woman, prim, soft-spoken and precise, like a kindly but strict head librarian. Received Pronunciation, gentle, airy, slightly wavering voice, unhurried, polite, with quiet warmth underneath."
+ },
+ "nana": {
+  "take": 2,
+  "say": "There you are! I thought we'd lost you. I said, they've gone in there for something and it's gone right out of their head. Happens to me all the time. Come here, love.",
+  "voice": "A warm, cheerful eighty-year-old grandmother from Yorkshire in Northern England. Soft, husky, slightly cracked old voice, affectionate, amused, homely Northern English accent, relaxed pace."
+ },
+ "captain": {
+  "take": 2,
+  "say": "Welcome aboard! I'm Captain Gill! Four hundred feet down, and nobody's talked about any of it! Splendid work, all of you! Now then. Have we met?",
+  "voice": "A pompous old British Royal Navy captain, blustering and enthusiastic, hearty booming plummy upper-class voice, cheerful, easily confused, energetic shouting commands."
+ },
+ "tibia": {
+  "take": 0,
+  "say": "Visitors! Sit up straight, everybody. Oh, that's better, I can see right through all of you. We haven't had a caller since the funeral, and what a lovely funeral it was.",
+  "voice": "A very old aristocratic British lady, grand and imperious, croaky, creaky dry voice, theatrical dowager with rolling vowels, delighted by gossip and slightly spooky."
+ },
+ "humphrey": {
+  "take": 0,
+  "say": "We're what the family doesn't talk about! Which is a shame. We're a scream. They played our song at my funeral. I'd have wept, but, you know. No ducts.",
+  "voice": "A jolly old British gentleman with a very deep, gravelly, rumbling bass voice, hammy old music-hall entertainer, slow relish, chuckling."
+ },
+ "patella": {
+  "take": 0,
+  "say": "Ohhh, that's the ticket! Hello! I'm the one with the knees. I've been hung up on this for years, and it's so nice to finally stretch my legs!",
+  "voice": "A bubbly, excitable young British woman with a bright, high, giggly voice and a Cockney London accent, fast and friendly."
+ },
+ "penguin": {
+  "take": 1,
+  "say": "Welcome to Brain Freeze. Polar research, and also cones. I am the doctor in charge. Please do not adjust your trousers. That is the temperature. We can now discuss my sundae.",
+  "voice": "A small, very serious male scientist with a high-pitched, nasal, clipped, deadpan voice. Precise formal British diction, humourless, fussy, each sentence carefully separated."
+ },
+ "jack": {
+  "take": 0,
+  "say": "SURPRISE! Is it still nineteen seventy-four? I've been holding that in for ages! Here, take my cogs, they're digging in my spring!",
+  "voice": "A manic cartoon clown toy, very high, squeaky, scratchy male voice, wildly excited, bouncing with energy, British accent."
+ },
+ "concierge": {
+  "take": 1,
+  "say": "Welcome to the Hotel. Welcome to the Hotel. Your room is exactly as you will leave it. I will put a tick next to your name. I will put a tick.",
+  "voice": "An impeccably smooth, elderly hotel concierge, low hushed velvety male voice, slow, courteous, discreet, faintly mysterious, refined British accent."
+ },
+ "conductor": {
+  "take": 1,
+  "say": "Good evening, and welcome aboard the Train of Thought. We apologise for the delay. We know we had a point. We are going round until it comes back to us.",
+  "voice": "A British railway announcer, a middle-aged man with a nasal, sing-song, weary official public-address voice, over-enunciated, apologetic, Welsh accent."
+ },
+ "you": {
+  "take": 4,
+  "say": "The tap's dripping. Somebody's laughing in the next room. I came in here for something. I know what it was. The second drawer down.",
+  "voice": "A quiet, gentle, thoughtful person with an androgynous, gender-neutral, mid-pitched soft alto voice, British accent, close to the microphone, speaking softly to themselves, tender and a little tired."
+ }
+}

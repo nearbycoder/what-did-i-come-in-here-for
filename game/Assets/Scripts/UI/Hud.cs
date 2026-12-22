@@ -10,7 +10,7 @@ namespace Wdi
     public partial class Hud : MonoBehaviour
     {
         UIDocument doc; PanelSettings ps; VisualElement root, play, safe, bag, dot, talk, face, toasts, stick, nub, veil, fade, padDot; Label clock, cardT, cardS, who, line, tip, itemName; Button back; VisualElement card, bubble;
-        struct Line { public string who, text; } readonly Queue<Line> lines = new Queue<Line>(); string full; float shown, hold; bool talking; string faceNow = "handel"; Action onVeilClose; string veilKind; float tipHide; int lastClock = -1; float scale = 1; bool wasTouch;
+        struct Line { public string who, text; public List<Voice.Clip> said; public bool idle; } readonly Queue<Line> lines = new Queue<Line>(); string full; float shown, hold; bool talking; string faceNow = "handel"; Action onVeilClose; string veilKind; float tipHide; int lastClock = -1; float scale = 1; bool wasTouch;
         public bool Busy => veil != null; public bool Talking => talking || lines.Count > 0;
 
         static VisualElement El(string cls, VisualElement p = null) { var e = new VisualElement(); foreach (var c in cls.Split(' ')) e.AddToClassList(c); p?.Add(e); e.pickingMode = PickingMode.Ignore; return e; }
@@ -71,29 +71,31 @@ namespace Wdi
             itemName.text = Held();
         }
         string Held() { var r = Game.I.Room; return r && r.Holding != null && r.Items.TryGetValue(r.Holding, out var d) ? "Holding: " + d.name : ""; }
-        public void ClickItem(string id) { var r = Game.I.Room; var d = r.Items[id]; Audio.Play("tap"); if (r.Holding == id) { r.Holding = null; } else { r.Holding = id; if (d.doc != null) r.OpenDoc(d.doc); else r.Handel(d.desc); } RefreshBag(); }
+        public void ClickItem(string id) { var r = Game.I.Room; var d = r.Items[id]; Audio.Play("tap"); if (r.Holding == id) { r.Holding = null; } else { r.Holding = id; if (d.doc != null) r.OpenDoc(d.doc); else Say("handel", d.desc, d.spoken, true); } RefreshBag(); }
         void CycleItem() { var r = Game.I.Room; var l = r.Bag.Select(b => b.id).ToList(); if (l.Count == 0) return; int i = l.IndexOf(r.Holding ?? ""); r.Holding = i + 1 >= l.Count ? null : l[i + 1]; Audio.Play("tap"); RefreshBag(); }
         public void Got(ItemDef d) { RefreshBag(); Toast(d.name); }
 
         public void Toast(string s) { if (Bot.Active) return; var t = Lb(s, "toast", toasts); t.style.opacity = 0; Tw.To(this, .25f, x => t.style.opacity = x); Tw.To(this, .5f, x => t.style.opacity = 1 - x, () => t.RemoveFromHierarchy(), 3.2f); }
 
         // ---- talking
-        public void Say(string w, string text) { if (Bot.Active) { Bot.Heard(w, text); return; } foreach (var l in lines) if (l.text == text) return; if (talking && full == text) return; if (lines.Count > 13) lines.Dequeue(); lines.Enqueue(new Line { who = w, text = text }); if (talking && hold > 0 && lines.Count == 1) hold = Mathf.Min(hold, .5f); }
-        public void ClearTalk() { lines.Clear(); talking = false; if (bubble != null) bubble.style.display = DisplayStyle.None; }
+        public void Say(string w, string text, string spoken = null, bool idle = false) { if (Bot.Active) { Bot.Heard(w, text, spoken); return; } foreach (var l in lines) if (l.text == text) return; if (talking && full == text) return; if (lines.Count > 13) lines.Dequeue(); if (idleNow && talking && lines.Count == 0) { shown = full.Length; hold = 0; Voice.Stop(); } var said = Save.D.voice > .01f ? Voice.Find(w, text, spoken) : null; Voice.Fetch(said); lines.Enqueue(new Line { who = w, text = text, said = said, idle = idle }); if (talking && hold > 0 && lines.Count == 1) hold = Mathf.Min(hold, .5f); }
+        public void ClearTalk() { Voice.Stop(); lines.Clear(); talking = false; if (bubble != null) bubble.style.display = DisplayStyle.None; }
         /// *Stress* in the script becomes italics on screen.
         static string Rich(string t) => t.IndexOf('*') < 0 ? t : System.Text.RegularExpressions.Regex.Replace(t, @"\*([\w\u0001][^*\n]*)\*", "<i>$1</i>");
-        void SkipLine() { if (!talking) return; if (shown < full.Length) { shown = full.Length; line.text = Rich(full); } else hold = 0; }
+        void SkipLine() { if (!talking) return; if (shown < full.Length) { shown = full.Length; line.text = Rich(full); } else { hold = 0; Voice.Stop(); } }
+        float pace; bool said, idleNow;
         void Speak(float dt)
         {
+            if (said && Voice.Playing) Game.I.Portrait.Talk(.1f, Voice.Lip);
             if (!talking)
             {
-                if (lines.Count == 0) return; var l = lines.Dequeue(); var c = Cast.All[l.who]; full = l.text; shown = 0; hold = 1.3f + full.Length * .036f; talking = true; faceNow = l.who; who.text = c.name; who.style.color = Color.Lerp(c.color, Color.black, .45f); face.style.borderTopColor = face.style.borderBottomColor = face.style.borderLeftColor = face.style.borderRightColor = c.color; bubble.style.display = DisplayStyle.Flex; Game.I.Portrait.Show(l.who); Audio.Duck(true);
+                if (lines.Count == 0) return; var l = lines.Dequeue(); var c = Cast.All[l.who]; full = l.text; shown = 0; hold = 1.3f + full.Length * .036f; talking = true; faceNow = l.who; idleNow = l.idle; pace = 46; said = l.said != null; if (said) { Voice.Play(l.said); pace = Mathf.Max(14, full.Length / Voice.Length(l.said) * 1.12f); hold = .45f; } else Voice.Stop(); who.text = c.name; who.style.color = Color.Lerp(c.color, Color.black, .45f); face.style.borderTopColor = face.style.borderBottomColor = face.style.borderLeftColor = face.style.borderRightColor = c.color; bubble.style.display = DisplayStyle.Flex; Game.I.Portrait.Show(l.who); Audio.Duck(true);
             }
             if (shown < full.Length)
             {
-                float a = shown; shown = Mathf.Min(full.Length, shown + dt * 46); if ((int)a / 3 != (int)shown / 3 && char.IsLetter(full[Mathf.Min(full.Length - 1, (int)shown)])) Audio.Babble(Cast.All[faceNow].pitch, Cast.All[faceNow].voice); line.text = Rich(full.Substring(0, (int)shown) + "\u0001" + full.Substring((int)shown)).Replace("\u0001", "<color=#00000000>") + "</color>"; Game.I.Portrait.Talk(.1f);
+                float a = shown; shown = Mathf.Min(full.Length, shown + dt * pace); if (!said && (int)a / 3 != (int)shown / 3 && char.IsLetter(full[Mathf.Min(full.Length - 1, (int)shown)])) Audio.Babble(Cast.All[faceNow].pitch, Cast.All[faceNow].voice); line.text = Rich(full.Substring(0, (int)shown) + "\u0001" + full.Substring((int)shown)).Replace("\u0001", "<color=#00000000>") + "</color>"; if (!said) Game.I.Portrait.Talk(.1f);
             }
-            else { hold -= dt; if (hold <= 0) { talking = false; if (lines.Count == 0) { bubble.style.display = DisplayStyle.None; Audio.Duck(false); if (Cast.All[faceNow].model != "handel") { Game.I.Portrait.Show("handel"); var c = Cast.All["handel"].color; face.style.borderTopColor = face.style.borderBottomColor = face.style.borderLeftColor = face.style.borderRightColor = c; } } } }
+            else { if (!Voice.Playing) hold -= dt; if (hold <= 0) { talking = false; if (lines.Count == 0) { bubble.style.display = DisplayStyle.None; Audio.Duck(false); if (Cast.All[faceNow].model != "handel") { Game.I.Portrait.Show("handel"); var c = Cast.All["handel"].color; face.style.borderTopColor = face.style.borderBottomColor = face.style.borderLeftColor = face.style.borderRightColor = c; } } } }
         }
 
         // ---- overlays

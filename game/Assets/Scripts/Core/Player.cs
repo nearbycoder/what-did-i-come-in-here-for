@@ -40,9 +40,14 @@ namespace Wdi
 
         // ---- cursor
         public bool Locked => UnityEngine.Cursor.lockState == CursorLockMode.Locked;
-        public void Lock() { if (IsTouch || Save.D.dragLook || Bot.Active || Station != null || Frozen || usePad) return; UnityEngine.Cursor.lockState = CursorLockMode.Locked; UnityEngine.Cursor.visible = false; lockT = 0; }
+        public void Lock() { if (IsTouch || Save.D.dragLook || Bot.Active || Station != null || Frozen || usePad) return; Want(1); UnityEngine.Cursor.lockState = CursorLockMode.Locked; UnityEngine.Cursor.visible = false; lockT = 0; }
         float lockT;
-        public void Unlock() { UnityEngine.Cursor.lockState = CursorLockMode.None; UnityEngine.Cursor.visible = !usePad; }
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")] static extern void WdiMouse(int want); static void Want(int w) => WdiMouse(w);
+#else
+        static void Want(int w) { }
+#endif
+        public void Unlock() { Want(0); UnityEngine.Cursor.lockState = CursorLockMode.None; UnityEngine.Cursor.visible = !usePad; }
 
         void Update()
         {

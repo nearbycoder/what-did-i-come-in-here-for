@@ -9,6 +9,7 @@ The game code, models, textures, music, sound effects, writing and website in th
 | Courier Prime, © 2015 The Courier Prime Project Authors (https://github.com/quoteunquoteapps/CourierPrime) | `CourierPrime-Bold.ttf`, `site/fonts/type.ttf` | SIL OFL 1.1 |
 | Patrick Hand, © 2012 Patrick Wagesreiter | `PatrickHand-Regular.ttf`, `site/fonts/hand.ttf` | SIL OFL 1.1 |
 | DejaVu Sans (a small subset of arrows and shapes), © 2003 Bitstream, Inc., © 2006 Tavmjong Bah | `Symbols.ttf` | Bitstream Vera / Arev licence |
+| Character voices, generated with Qwen3-TTS © Alibaba Cloud (https://github.com/QwenLM/Qwen3-TTS). The model isn't included; the recordings are covered by this repository's MIT licence | `game/Assets/StreamingAssets/voice`, `audio/voice/ref` | Apache 2.0 (the model) |
 | Unity packages | `game/Packages` | Unity Companion License |
 
 Release builds include the Unity runtime, which is distributed under Unity's own terms.

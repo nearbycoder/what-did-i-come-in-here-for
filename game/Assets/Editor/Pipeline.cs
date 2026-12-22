@@ -156,7 +156,7 @@ namespace Wdi.EditorTools
 
         static void Player()
         {
-            PlayerSettings.companyName = "Nearby"; PlayerSettings.productName = "What Did I Come In Here For"; PlayerSettings.bundleVersion = "1.0.0";
+            PlayerSettings.companyName = "Nearby"; PlayerSettings.productName = "What Did I Come In Here For"; PlayerSettings.bundleVersion = "1.1.0"; PlayerSettings.Android.bundleVersionCode = 2; PlayerSettings.iOS.buildNumber = "2";
             foreach (var t in new[] { NamedBuildTarget.Standalone, NamedBuildTarget.Android, NamedBuildTarget.iOS }) PlayerSettings.SetApplicationIdentifier(t, "com.nearbycoder.whatdidicomeinherefor");
             PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.runInBackground = true; PlayerSettings.defaultScreenWidth = 1440; PlayerSettings.defaultScreenHeight = 810; PlayerSettings.resizableWindow = true; PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
             PlayerSettings.SplashScreen.show = false; var ic = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Icon.png"); if (ic) PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { ic }, IconKind.Any);

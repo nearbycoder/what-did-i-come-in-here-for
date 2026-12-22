@@ -13,17 +13,18 @@ namespace Wdi
     ///   -shots <dir> [-room 3] [-solve n]   photograph rooms and every station
     public class Bot : MonoBehaviour
     {
-        public static bool Active, Fast, Touch, PressKit; static string shots, guide; static int only = 0, seeds = 4, firstSeed = 0; static readonly List<string> errors = new List<string>(); public static readonly List<string> Lines = new List<string>(); static bool cur; static string ctx = ""; public static string UiDir; public static float Notch; public static Vector2Int Size = new Vector2Int(1600, 900);
+        public static bool Active, Fast, Touch, PressKit; static string shots, guide; static int only = 0, seeds = 4, firstSeed = 0; static readonly List<string> errors = new List<string>(); public static readonly List<string> Lines = new List<string>(); static bool cur, voices; static string ctx = ""; public static string UiDir; public static float Notch; public static Vector2Int Size = new Vector2Int(1600, 900);
         public static void ReadArgs()
         {
-            var a = Environment.GetCommandLineArgs(); for (int i = 0; i < a.Length; i++) { string n = i + 1 < a.Length ? a[i + 1] : ""; if (a[i] == "-bot") Active = Fast = true; if (a[i] == "-shots") { Active = Fast = true; shots = n; } if (a[i] == "-guide") { Active = Fast = true; guide = n; } if (a[i] == "-notch") Notch = .07f; if (a[i] == "-touch") Touch = true; if (a[i] == "-press") PressKit = true; if (a[i] == "-size") { var q = n.Split('x'); Size = new Vector2Int(int.Parse(q[0]), int.Parse(q[1])); } if (a[i] == "-ui") { UiDir = n; Save.Mute = true; } if (a[i] == "-room") only = int.Parse(n); if (a[i] == "-seeds") seeds = int.Parse(n); if (a[i] == "-seed") firstSeed = int.Parse(n); }
+            var a = Environment.GetCommandLineArgs().Concat((Environment.GetEnvironmentVariable("WDI_ARGS") ?? "").Split(' ')).ToArray(); for (int i = 0; i < a.Length; i++) { string n = i + 1 < a.Length ? a[i + 1] : ""; if (a[i] == "-bot") Active = Fast = true; if (a[i] == "-voices") Active = Fast = voices = true; if (a[i] == "-shots") { Active = Fast = true; shots = n; } if (a[i] == "-guide") { Active = Fast = true; guide = n; } if (a[i] == "-notch") Notch = .07f; if (a[i] == "-touch") Touch = true; if (a[i] == "-press") PressKit = true; if (a[i] == "-size") { var q = n.Split('x'); Size = new Vector2Int(int.Parse(q[0]), int.Parse(q[1])); } if (a[i] == "-ui") { UiDir = n; Save.Mute = true; } if (a[i] == "-room") only = int.Parse(n); if (a[i] == "-seeds") seeds = int.Parse(n); if (a[i] == "-seed") firstSeed = int.Parse(n); }
             if (Active) Application.logMessageReceived += (m, s, t) => { if (t == LogType.Error || t == LogType.Exception || t == LogType.Assert) { errors.Add($"{ctx}: {m} {s.Split('\n').FirstOrDefault(x => x.Contains("Wdi"))}"); } };
         }
-        public static void Heard(string w, string t) => Lines.Add(w + ": " + t);
+        public static void Heard(string w, string t, string spoken = null) { Lines.Add(w + ": " + t); if (Voice.Find(w, t, spoken) == null && t.Any(char.IsLetter) && Unvoiced.Add(w + ": " + t)) Console.WriteLine($"UNVOICED {w}\t{t.Replace("\n", " ")}\t{spoken}"); }
+        static readonly HashSet<string> Unvoiced = new HashSet<string>();
         void Err(string s) { errors.Add(ctx + ": " + s); Out("   ! " + s); }
         static void Out(string s) { Debug.Log("[bot] " + s); }
 
-        IEnumerator Start() { yield return null; if (guide != null) yield return Guide(); else if (shots != null) yield return Shots(); else yield return All(); foreach (var e in errors.Distinct()) Console.WriteLine("BOTERR " + e); Console.WriteLine($"BOTDONE errors={errors.Distinct().Count()}"); Application.Quit(errors.Count > 0 ? 1 : 0); }
+        IEnumerator Start() { yield return null; if (voices) { ctx = "voices"; yield return Voice.Check(Err); } else if (guide != null) yield return Guide(); else if (shots != null) yield return Shots(); else yield return All(); foreach (var e in errors.Distinct()) Console.WriteLine("BOTERR " + e); Console.WriteLine($"BOTDONE errors={errors.Distinct().Count()}"); Application.Quit(errors.Count > 0 ? 1 : 0); }
 
         IEnumerator All()
         {

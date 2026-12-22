@@ -47,11 +47,11 @@ namespace Wdi
             g.SetActive(true);
         }
         void Frame(GameObject g, float size) { var b = new Bounds(); bool any = false; foreach (var r in g.GetComponentsInChildren<Renderer>()) { if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); } float k = size / Mathf.Max(b.size.x, b.size.y); var root = g.transform; var off = b.center - root.position; root.localScale = root.localScale * k; root.position -= off * k; }
-        public void Talk(float t) => talk = t; public void Quiet() => talk = 0;
+        float lip = -1; public void Talk(float t, float open = -1) { talk = t; lip = open; } public void Quiet() => talk = 0;
         void Update()
         {
-            if (now == null || !models.TryGetValue(now, out var g) || !g) return; float dt = Time.unscaledDeltaTime; talk -= dt; mouth = Mathf.Lerp(mouth, talk > 0 ? .5f + .5f * Mathf.Sin(Time.unscaledTime * 26) : .12f, dt * 22); blink -= dt; if (blink < -.13f) blink = Random.Range(1.6f, 5); look -= dt; if (look < 0) { look = Random.Range(.7f, 2.5f); gaze = new Vector3(Random.Range(-1f, 1f), Random.Range(-.6f, .6f)); }
-            stage.localRotation = Quaternion.Euler(Mathf.Sin(Time.unscaledTime * 1.3f) * 3 + (talk > 0 ? Mathf.Sin(Time.unscaledTime * 13) * 2.5f : 0), Mathf.Sin(Time.unscaledTime * .7f) * 9, Mathf.Sin(Time.unscaledTime * .9f) * 3);
+            if (now == null || !models.TryGetValue(now, out var g) || !g) return; float dt = Time.unscaledDeltaTime; talk -= dt; mouth = Mathf.Lerp(mouth, talk > 0 ? lip >= 0 ? lip : .5f + .5f * Mathf.Sin(Time.unscaledTime * 26) : .12f, dt * 22); blink -= dt; if (blink < -.13f) blink = Random.Range(1.6f, 5); look -= dt; if (look < 0) { look = Random.Range(.7f, 2.5f); gaze = new Vector3(Random.Range(-1f, 1f), Random.Range(-.6f, .6f)); }
+            stage.localRotation = Quaternion.Euler(Mathf.Sin(Time.unscaledTime * 1.3f) * 3 + (talk > 0 ? Mathf.Sin(Time.unscaledTime * 13) * (lip >= 0 ? lip * 2 : 2.5f) : 0), Mathf.Sin(Time.unscaledTime * .7f) * 9, Mathf.Sin(Time.unscaledTime * .9f) * 3);
             foreach (Transform t in g.GetComponentsInChildren<Transform>())
             {
                 if (t.name == "mouth") t.localScale = new Vector3(1, 1, 1) + Up(t) * (mouth * 1.6f - .3f);

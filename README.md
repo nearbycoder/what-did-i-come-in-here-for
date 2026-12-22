@@ -33,6 +33,7 @@ tools/dev.sh                 # Mac development player
 tools/bot.sh -seeds 3        # a robot finishes every room, with real clicks, on 3 different seeds
 tools/shots.sh out -room 4   # photograph a room and all its close-ups
 tools/ui.sh out              # photograph every menu and HUD state
+audio/voice/record.sh        # record any new or changed dialogue
 tools/guide.sh               # regenerate the cheat sheet from the game's own answers
 tools/release.sh             # every platform, zipped, with checksums
 python3 tools/site.py        # assemble the website into dist/site
@@ -46,6 +47,7 @@ tools/publish.sh             # ...and put it on GitHub Pages
 - **The bot** plays through real colliders and line of sight. If it can't see a thing or reach it, the test fails.
 - **Models** are Python scripts for [Angelo](https://angelo.studio), in [`art/angelo`](art/angelo). Textures are Python too.
 - **Music and sound** are arithmetic: [`audio/`](audio) synthesises twelve tracks and 57 effects with numpy. Every room's music hides the same waltz.
+- **Voices** are AI-generated, on one laptop. [`audio/voice`](audio/voice) reads every line out of the source, casts each character from a written description with [Qwen3-TTS](https://github.com/QwenLM/Qwen3-TTS), records it, listens back with Whisper and redoes the ones that came out wrong. Nobody real was cloned.
 - **The cheat sheet** is typeset from the hints and answers the game exports, so it can't disagree with the game.
 
 There's more in [docs/DESIGN.md](docs/DESIGN.md), including the entire plot.

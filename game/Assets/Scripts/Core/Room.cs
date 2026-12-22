@@ -10,7 +10,7 @@ namespace Wdi
     {
         public string id, title; public string[] needs; public string[] hints = new string[3]; public int shown;
     }
-    public class ItemDef { public string id, name, desc, model, doc; public Vector3 euler; public float zoom = 1; }
+    public class ItemDef { public string id, spoken, name, desc, model, doc; public Vector3 euler; public float zoom = 1; }
     public class Doc { public string id, title, body, style; }
 
     /// A room is a pile of props plus an ordered log of things that have happened.
@@ -85,9 +85,11 @@ namespace Wdi
             Audio.Play("paper"); Game.I.Hud.ShowDoc(Docs[id]);
         }
 
-        public void Say(string who, string line) => Game.I.Hud.Say(who, line);
-        public void Handel(string line) => Say("handel", line);
-        public void Placed(string line) => Say("placed", line);
+        public void Say(string who, string line, string spoken = null) => Game.I.Hud.Say(who, line, spoken);
+        public void Handel(string line, string spoken = null) => Say("handel", line, spoken);
+        /// A remark about the scenery. The next thing anybody says talks over it.
+        public void Quip(string line) => Game.I.Hud.Say("handel", line, null, true);
+        public void Placed(string line, string spoken = null) => Say("placed", line, spoken);
 
         public void Finish()
         {
